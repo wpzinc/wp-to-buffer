@@ -318,6 +318,11 @@ class Notices {
 		// Get notices.
 		$notices = get_transient( $this->key_prefix );
 
+		// If notices is false, set an empty array.
+		if ( $notices === false ) {
+			$notices = array();
+		}
+
 		/**
 		 * Filters the success and error notices to return.
 		 *

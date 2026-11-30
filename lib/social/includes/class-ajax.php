@@ -109,6 +109,11 @@ class Ajax {
 		$post_type = sanitize_text_field( wp_unslash( $_REQUEST['post_type'] ) );
 		$statuses  = json_decode( wp_unslash( $_REQUEST['statuses'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
+		// Bail if the Post Type isn't supported.
+		if ( ! array_key_exists( $post_type, $this->base->get_class( 'common' )->get_post_types() ) ) {
+			wp_send_json_error( __( 'The post type is not supported.', 'wp-to-buffer' ) );
+		}
+
 		// Get some other information.
 		$post_type_object  = get_post_type_object( $post_type );
 		$documentation_url = $this->base->plugin->documentation_url . '/status-settings';
