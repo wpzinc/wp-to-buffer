@@ -5,7 +5,7 @@ Tags: social media automation, auto post, buffer, social media scheduler, auto p
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 6.3.1
+Stable tag: 6.3.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -23,7 +23,7 @@ This plugin eliminates repetitive social media posting by automatically adding y
 
 **Smart Scheduling with Buffer** - Buffer's queue system prevents spam by spacing out posts according to your schedule. Your social media profiles stay active without overwhelming followers.
 
-**Compatible Social Networks** - Auto post to Facebook Pages, Twitter (X), LinkedIn Pages and Profiles, Threads, Google Business Profile, Mastodon, Bluesky, and TikTok.
+**Compatible Social Networks** - Auto post to Facebook Pages, Twitter (X), LinkedIn Pages and Profiles, Threads, Mastodon, Bluesky, and TikTok.
 
 **Dynamic Content Templates** - Customize each social media post using template tags that pull your post title, excerpt, content, featured image, categories, tags, and custom fields.
 
@@ -46,9 +46,9 @@ Don't have a Buffer account? [Sign up for free](https://join.buffer.com/wpzinc)
 
 **LinkedIn Auto Posting** - Publish to LinkedIn Company Pages and personal LinkedIn Profiles to grow your professional network.
 
-**Instagram & Pinterest** (Pro) - Direct posting to Instagram Business Profiles (Feed and Stories) and Pinterest Boards available in [Pro version](https://www.wpzinc.com/plugins/wordpress-to-buffer-pro/).
+**Instagram, Pinterest & Google Business Profile** (Pro) - Direct posting to Instagram Business Profiles (Feed and Stories), Pinterest Boards and Google Business Profiles available in [Pro version](https://www.wpzinc.com/plugins/wordpress-to-buffer-pro/).
 
-**Additional Networks** - Threads, Google Business Profile, Mastodon, Bluesky, and TikTok support included.
+**Additional Networks** - Threads, Mastodon, Bluesky, and TikTok support included.
 
 === Dynamic Template Tags for Customized Posts ===
 
@@ -76,7 +76,7 @@ Unlike direct posting plugins (WP to Facebook, WP to Twitter clones), this plugi
 
 > <a href="https://www.wpzinc.com/plugins/wordpress-to-buffer-pro/" rel="friend" title="WordPress to Buffer Pro">WordPress to Buffer Pro</a> includes advanced social media automation features:<br />
 >
-> **Instagram and Pinterest Support** - Direct posting to Instagram Business Profiles (Feed and Stories) and Pinterest Boards
+> **Instagram, Pinterest and Google Business Profile Support** - Direct posting to Instagram Business Profiles (Feed and Stories), Pinterest Boards and Google Business Profiles
 >
 > **Multiple Buffer Accounts** - Connect multiple Buffer accounts to one WordPress site
 >
@@ -174,12 +174,11 @@ The free version supports:
 * Twitter (X)
 * LinkedIn Pages and Profiles  
 * Threads
-* Google Business Profile
 * Mastodon
 * Bluesky
 * TikTok
 
-[Pro version](https://www.wpzinc.com/plugins/wordpress-to-buffer-pro/) adds Instagram and Pinterest support.
+[Pro version](https://www.wpzinc.com/plugins/wordpress-to-buffer-pro/) adds Instagram, Pinterest and Google Business Profile support.
 
 = Do I need a paid Buffer account? =
 
@@ -308,6 +307,14 @@ Visit [our website](https://www.wpzinc.com/plugins/wordpress-to-buffer-pro/) to 
 4. Post-level Logging.
 
 == Changelog ==
+
+= 6.3.2 (2026-11-30) =
+* Fix: Notices: PHP 8.2+ deprecation notice "Automatic conversion of false to array is deprecated"
+* Fix: Readme: Google Business Profile requires the Pro version
+* Fix: Logs: Only save this Plugin's Log Entries per Page screen option, as a number
+* Fix: Settings: Only save Status settings for supported Post Types
+* Fix: Import & Export: ZIP exports are created in the temporary folder, and contain export.json, so they can be imported
+* Fix: Import & Export: Read settings from an imported ZIP file without extracting it
 
 = 6.3.1 (2026-11-23) =
 * Fix: Only log the last six characters of access and refresh tokens

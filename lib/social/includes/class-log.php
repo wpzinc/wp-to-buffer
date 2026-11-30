@@ -145,11 +145,16 @@ class Log {
 	 * @param   mixed  $screen_option  The value to save instead of the option value. Default false (to skip saving the current option).
 	 * @param   string $option         The option name.
 	 * @param   string $value          The option value.
-	 * @return  string                  The option value
+	 * @return  mixed                   The option value to save, or $screen_option to skip
 	 */
-	public function set_screen_options( $screen_option, $option, $value ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+	public function set_screen_options( $screen_option, $option, $value ) {
 
-		return $value;
+		// Only save this Plugin's screen option.
+		if ( $option !== $this->base->plugin->filter_name . '_logs_per_page' ) {
+			return $screen_option;
+		}
+
+		return absint( $value );
 
 	}
 
