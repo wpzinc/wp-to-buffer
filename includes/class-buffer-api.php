@@ -63,6 +63,15 @@ class Buffer_API {
 	private $api_endpoint = 'https://api.buffer.com/';
 
 	/**
+	 * Holds the uploads endpoint, used to upload images and videos to Buffer
+	 *
+	 * @since   6.3.3
+	 *
+	 * @var     string
+	 */
+	private $uploads_endpoint = 'https://uploads.buffer.com/uploads';
+
+	/**
 	 * Access Token
 	 *
 	 * @since   3.0.0
@@ -103,6 +112,7 @@ class Buffer_API {
 
 		add_action( 'wp_to_buffer_output_auth', array( $this, 'output_oauth' ) );
 		add_action( 'wp_to_buffer_pro_output_auth', array( $this, 'output_oauth' ) );
+		add_action( 'admin_notices', array( $this, 'maybe_output_reconnect_notice' ) );
 
 	}
 
@@ -264,7 +274,7 @@ class Buffer_API {
 			'client_id'             => $this->client_id,
 			'redirect_uri'          => $this->redirect_uri,
 			'response_type'         => 'code',
-			'scope'                 => 'posts:write posts:read ideas:read ideas:write account:read account:write offline_access',
+			'scope'                 => 'posts:write posts:read ideas:read ideas:write account:read account:write assets:read assets:write offline_access',
 			'state'                 => rawurlencode( $return_url ),
 			'code_challenge'        => $code_challenge,
 			'code_challenge_method' => 'S256',
@@ -288,7 +298,7 @@ class Buffer_API {
 	 */
 	public function get_registration_url() {
 
-		return 'https://join.buffer.com/wpzinc';
+		return $this->base->dashboard->append_utm_params_to_url( 'https://join.buffer.com/wpzinc', 'settings_auth_register' );
 
 	}
 
@@ -377,6 +387,9 @@ class Buffer_API {
 
 		// Update the access and refresh tokens in this class.
 		$this->set_tokens( $result['access_token'], $result['refresh_token'], strtotime( '+' . $result['expires_in'] . ' seconds' ) );
+
+		// Check whether media uploads are permitted again, as the reconnected account may have new scopes.
+		delete_option( $this->base->plugin->settingsName . '-assets-scope' );
 
 		// Return data.
 		return array(
@@ -865,7 +878,6 @@ query GetChannels($organizationId: OrganizationId!) {
 			'source'         => 'wp-buffer',
 			'assets'         => array(),
 		);
-		$assets    = array();
 
 		// Scheduling.
 		switch ( $params['schedule_type'] ) {
@@ -1087,57 +1099,11 @@ query GetChannels($organizationId: OrganizationId!) {
 			);
 		}
 
-		// Assets / Images.
-		switch ( $params['post_type'] ) {
-			case 'image':
-			case 'story':
-			case 'pin':
-			case 'googlebusiness':
-				// Bail if no images are defined.
-				if ( ! array_key_exists( 'media_urls', $params ) ) {
-					break;
-				}
-
-				// Build assets array.
-				$assets = array();
-				foreach ( $params['media_urls'] as $media ) {
-					// Skip anything that isn't an image, so we never send null asset data.
-					if ( ! is_array( $media ) || empty( $media['image'] ) ) {
-						continue;
-					}
-
-					$assets[] = array(
-						'image' => array(
-							'url'          => $media['image'],
-							'thumbnailUrl' => $media['thumbnail'],
-							'metadata'     => array(
-								'altText' => $media['alt_text'],
-							),
-						),
-					);
-				}
-				break;
-
-			case 'video':
-			case 'video_story':
-				// Bail if no video URL is defined.
-				if ( empty( $params['video_url'] ) ) {
-					break;
-				}
-
-				// Buffer fetches the video from a public URL, so we only send the URL.
-				$assets = array(
-					array(
-						'video' => array(
-							'url' => $params['video_url'],
-						),
-					),
-				);
-				break;
+		// Assets: uploaded to Buffer where possible, otherwise sent as URLs.
+		$assets = $this->build_assets( $params );
+		if ( is_wp_error( $assets ) ) {
+			return $assets;
 		}
-
-		// Include assets. Always overwrites the default empty array
-		// initialised above, if the service branch built any.
 		if ( ! empty( $assets ) ) {
 			$variables['assets'] = $assets;
 		}
@@ -1183,6 +1149,11 @@ mutation CreatePost(
 		// Send update.
 		$result = $this->graphql_query( $query, $variables );
 
+		// Retry if an uploaded asset was deleted by Buffer, or is still processing.
+		if ( is_wp_error( $result ) && $this->has_asset_ids( $variables['assets'] ) ) {
+			$result = $this->maybe_retry_create_post( $result, $query, $variables, $params );
+		}
+
 		// Bail if the result is an error.
 		if ( is_wp_error( $result ) ) {
 			return $result;
@@ -1207,6 +1178,974 @@ mutation CreatePost(
 			// due_at won't exist if is_draft = 'true' when the update was created.
 			'due_at'            => ( isset( $result['data']['createPost']['post']['dueAt'] ) ? strtotime( $result['data']['createPost']['post']['dueAt'] ) : '0000-00-00 00:00:00' ),
 		);
+
+	}
+
+	/**
+	 * Builds the assets for a status, uploading images and videos to Buffer
+	 * where possible, and falling back to sending their URLs.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   array $params         Params.
+	 * @param   bool  $force_upload   Upload again, ignoring any stored asset IDs.
+	 * @return  \WP_Error|array
+	 */
+	private function build_assets( $params, $force_upload = false ) {
+
+		$assets = array();
+
+		switch ( $params['post_type'] ) {
+			case 'image':
+			case 'story':
+			case 'pin':
+			case 'googlebusiness':
+				// Bail if no images are defined.
+				if ( ! array_key_exists( 'media_urls', $params ) ) {
+					break;
+				}
+
+				$organization_id = $this->get_upload_organization_id( $params['profile_ids'][0] );
+				foreach ( $params['media_urls'] as $media ) {
+					// Skip anything that isn't an image, so we never send null asset data.
+					if ( ! is_array( $media ) || empty( $media['image'] ) ) {
+						continue;
+					}
+
+					// Upload the image to Buffer.
+					if ( $organization_id ) {
+						$asset_id = $this->get_asset_id( $media['image'], ( isset( $media['id'] ) ? absint( $media['id'] ) : 0 ), $organization_id, $force_upload );
+						if ( ! is_wp_error( $asset_id ) ) {
+							$assets[] = array(
+								'image' => array(
+									'id'       => $asset_id,
+									'metadata' => array(
+										'altText' => $media['alt_text'],
+									),
+								),
+							);
+							continue;
+						}
+
+						if ( ! $this->asset_upload_fallback_to_url() ) {
+							return $asset_id;
+						}
+						$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: build_assets(): Upload failed, sending image URL instead: ' . $asset_id->get_error_message() );
+					}
+
+					// Buffer fetches the image from its URL.
+					$assets[] = array(
+						'image' => array(
+							'url'          => $media['image'],
+							'thumbnailUrl' => $media['thumbnail'],
+							'metadata'     => array(
+								'altText' => $media['alt_text'],
+							),
+						),
+					);
+				}
+				break;
+
+			case 'video':
+			case 'video_story':
+				// Bail if no video URL is defined.
+				if ( empty( $params['video_url'] ) ) {
+					break;
+				}
+
+				// Upload the video to Buffer.
+				$organization_id = $this->get_upload_organization_id( $params['profile_ids'][0] );
+				if ( $organization_id ) {
+					$asset_id = $this->get_asset_id( $params['video_url'], attachment_url_to_postid( $params['video_url'] ), $organization_id, $force_upload );
+					if ( ! is_wp_error( $asset_id ) ) {
+						$assets = array(
+							array(
+								'video' => array(
+									'id' => $asset_id,
+								),
+							),
+						);
+						break;
+					}
+
+					if ( ! $this->asset_upload_fallback_to_url() ) {
+						return $asset_id;
+					}
+					$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: build_assets(): Upload failed, sending video URL instead: ' . $asset_id->get_error_message() );
+				}
+
+				// Buffer fetches the video from its URL.
+				$assets = array(
+					array(
+						'video' => array(
+							'url' => $params['video_url'],
+						),
+					),
+				);
+				break;
+		}
+
+		return $assets;
+
+	}
+
+	/**
+	 * Returns whether any of the given assets reference an uploaded asset ID.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   array $assets     Assets.
+	 * @return  bool
+	 */
+	private function has_asset_ids( $assets ) {
+
+		foreach ( $assets as $asset ) {
+			foreach ( $asset as $data ) {
+				if ( isset( $data['id'] ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+
+	}
+
+	/**
+	 * Retries creating a post when an uploaded asset no longer exists on Buffer,
+	 * or a video is still processing.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   \WP_Error $result     Error from the first createPost request.
+	 * @param   string    $query      GraphQL Query.
+	 * @param   array     $variables  GraphQL Variables.
+	 * @param   array     $params     Params.
+	 * @return  \WP_Error|array
+	 */
+	private function maybe_retry_create_post( $result, $query, $variables, $params ) {
+
+		// Buffer deletes unattached assets after 7 days, so a stored asset ID may no longer exist.
+		if ( stripos( $result->get_error_message(), 'asset' ) !== false && stripos( $result->get_error_message(), 'not found' ) !== false ) {
+			$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: maybe_retry_create_post(): Asset not found; uploading again.' );
+
+			$assets = $this->build_assets( $params, true );
+			if ( is_wp_error( $assets ) ) {
+				return $assets;
+			}
+			$variables['assets'] = $assets;
+
+			return $this->graphql_query( $query, $variables );
+		}
+
+		// Videos can take a short time to process after uploading.
+		foreach ( array( 5, 10, 20 ) as $wait ) {
+			if ( ! is_wp_error( $result ) || stripos( $result->get_error_message(), 'still processing' ) === false ) {
+				break;
+			}
+
+			$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: maybe_retry_create_post(): Asset still processing; retrying in ' . $wait . 's.' );
+			sleep( $wait );
+			$result = $this->graphql_query( $query, $variables );
+		}
+
+		return $result;
+
+	}
+
+	/**
+	 * Returns the Buffer Organization ID to upload media to for the given profile,
+	 * or false if media can't be uploaded and URLs should be sent instead.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $profile_id     Profile ID.
+	 * @return  bool|string
+	 */
+	private function get_upload_organization_id( $profile_id ) {
+
+		$organization_id = $this->get_organization_id_by_profile_id( $profile_id );
+		if ( ! $organization_id ) {
+			return false;
+		}
+
+		if ( ! $this->can_upload_assets( $organization_id ) ) {
+			return false;
+		}
+
+		return $organization_id;
+
+	}
+
+	/**
+	 * Returns the Buffer Organization ID (Account ID) that the given profile belongs to.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $profile_id     Profile ID.
+	 * @return  bool|string
+	 */
+	public function get_organization_id_by_profile_id( $profile_id ) {
+
+		foreach ( $this->base->get_class( 'settings' )->get_accounts() as $account_id => $account ) {
+			if ( isset( $account['profile_ids'] ) && is_array( $account['profile_ids'] ) && in_array( $profile_id, $account['profile_ids'], true ) ) {
+				return (string) $account_id;
+			}
+		}
+
+		return false;
+
+	}
+
+	/**
+	 * Returns whether images and videos should be uploaded to Buffer for the given Organization.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $organization_id    Organization ID.
+	 * @return  bool
+	 */
+	private function use_asset_uploads( $organization_id = '' ) {
+
+		/**
+		 * Whether to upload images and videos to Buffer, instead of sending their URLs.
+		 *
+		 * @since   6.3.3
+		 *
+		 * @param   bool    $use_asset_uploads  Upload images and videos.
+		 * @param   string  $organization_id    Organization ID.
+		 */
+		return (bool) apply_filters( $this->base->plugin->filter_name . '_api_use_asset_uploads', true, $organization_id );
+
+	}
+
+	/**
+	 * Returns whether an image or video's URL should be sent to Buffer if uploading it fails.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @return  bool
+	 */
+	private function asset_upload_fallback_to_url() {
+
+		/**
+		 * Whether to send an image or video's URL to Buffer if uploading it fails.
+		 * Return false once Buffer stops accepting URLs, so the status fails with the upload error.
+		 *
+		 * @since   6.3.3
+		 *
+		 * @param   bool    $fallback   Send the URL if the upload fails.
+		 */
+		return (bool) apply_filters( $this->base->plugin->filter_name . '_api_asset_upload_fallback_to_url', true );
+
+	}
+
+	/**
+	 * Returns whether the connection for the given Organization has the scope
+	 * needed to upload media, checking Buffer's connected apps if not yet known.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $organization_id    Organization ID.
+	 * @return  bool
+	 */
+	public function can_upload_assets( $organization_id ) {
+
+		if ( ! $this->use_asset_uploads( $organization_id ) ) {
+			return false;
+		}
+
+		// Use the stored result; check a missing scope again every 12 hours, in case the account was reconnected.
+		$scopes = $this->get_assets_scopes();
+		if ( isset( $scopes[ $organization_id ] ) && ( $scopes[ $organization_id ]['granted'] || $scopes[ $organization_id ]['checked'] > time() - ( 12 * HOUR_IN_SECONDS ) ) ) {
+			return (bool) $scopes[ $organization_id ]['granted'];
+		}
+
+		$result = $this->graphql_query(
+			'
+query {
+	account {
+		connectedApps {
+			clientId
+			scopes
+		}
+	}
+}'
+		);
+
+		$granted = false;
+		if ( is_wp_error( $result ) ) {
+			$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: can_upload_assets(): Error: ' . $result->get_error_message() );
+		} elseif ( isset( $result['data']['account']['connectedApps'] ) && is_array( $result['data']['account']['connectedApps'] ) ) {
+			foreach ( $result['data']['account']['connectedApps'] as $app ) {
+				if ( isset( $app['clientId'], $app['scopes'] ) && $app['clientId'] === $this->client_id && in_array( 'assets:write', (array) $app['scopes'], true ) ) {
+					$granted = true;
+					break;
+				}
+			}
+		}
+
+		$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: can_upload_assets(): organization=' . $organization_id . ': ' . ( $granted ? 'granted' : 'not granted' ) );
+
+		$this->set_assets_scope( $organization_id, $granted );
+
+		return $granted;
+
+	}
+
+	/**
+	 * Returns whether each Organization's connection can upload media.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @return  array
+	 */
+	private function get_assets_scopes() {
+
+		$scopes = get_option( $this->base->plugin->settingsName . '-assets-scope' );
+
+		return is_array( $scopes ) ? $scopes : array();
+
+	}
+
+	/**
+	 * Stores whether the given Organization's connection can upload media.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $organization_id    Organization ID.
+	 * @param   bool   $granted            Scope granted.
+	 */
+	private function set_assets_scope( $organization_id, $granted ) {
+
+		$scopes                     = $this->get_assets_scopes();
+		$scopes[ $organization_id ] = array(
+			'granted' => (bool) $granted,
+			'checked' => time(),
+		);
+
+		update_option( $this->base->plugin->settingsName . '-assets-scope', $scopes, false );
+
+	}
+
+	/**
+	 * Outputs a notice on the Settings screen when a connected account needs reconnecting
+	 * to allow images and videos to be uploaded to Buffer.
+	 *
+	 * @since   6.3.3
+	 */
+	public function maybe_output_reconnect_notice() {
+
+		// Only show on this Plugin's Settings screen.
+		if ( ! isset( $_GET['page'] ) || sanitize_text_field( wp_unslash( $_GET['page'] ) ) !== $this->base->plugin->name . '-settings' ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return;
+		}
+
+		if ( ! $this->use_asset_uploads() ) {
+			return;
+		}
+
+		// Ignore accounts that have since been disconnected.
+		$scopes = array_intersect_key( $this->get_assets_scopes(), $this->base->get_class( 'settings' )->get_accounts() );
+		if ( ! in_array( false, wp_list_pluck( $scopes, 'granted' ), true ) ) {
+			return;
+		}
+		?>
+		<div class="notice notice-warning">
+			<p>
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: Plugin Name */
+						__( '%s: Click Reconnect at Settings > Authentication to allow images and videos to be uploaded directly to Buffer. Until then, Buffer will continue to fetch them from your site.', 'wp-to-buffer' ),
+						$this->base->plugin->displayName
+					)
+				);
+				?>
+			</p>
+		</div>
+		<?php
+
+	}
+
+	/**
+	 * Returns the Buffer asset ID for the given image or video URL, uploading it
+	 * if it hasn't been uploaded to the Organization in the last 6 days.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $url                Image or Video URL.
+	 * @param   int    $attachment_id      Media Library Attachment ID (0 if not known).
+	 * @param   string $organization_id    Organization ID.
+	 * @param   bool   $force_upload       Upload again, ignoring any stored asset ID.
+	 * @return  \WP_Error|string
+	 */
+	private function get_asset_id( $url, $attachment_id, $organization_id, $force_upload = false ) {
+
+		// Use the local file, downloading it if it isn't in the Media Library.
+		$file_path = $this->get_local_file_path( $url, $attachment_id );
+		$temp_file = false;
+		if ( ! $file_path ) {
+			$temp_file = $this->download_file( $url );
+			if ( is_wp_error( $temp_file ) ) {
+				return $temp_file;
+			}
+			$file_path = $temp_file;
+		}
+
+		$filename = sanitize_file_name( basename( $temp_file ? (string) wp_parse_url( $url, PHP_URL_PATH ) : $file_path ) );
+		$meta_key = '_' . $this->base->plugin->settingsName . '_buffer_assets';
+		$file_key = md5( $file_path . '|' . filesize( $file_path ) . '|' . filemtime( $file_path ) );
+
+		// Reuse an asset uploaded in the last 6 days, as Buffer deletes unattached assets after 7.
+		if ( $attachment_id && ! $temp_file && ! $force_upload ) {
+			$cache = get_post_meta( $attachment_id, $meta_key, true );
+			if ( is_array( $cache ) && isset( $cache[ $organization_id ][ $file_key ] ) && $cache[ $organization_id ][ $file_key ]['uploaded'] > time() - ( 6 * DAY_IN_SECONDS ) ) {
+				$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: get_asset_id(): Using stored asset ' . $cache[ $organization_id ][ $file_key ]['id'] . ' for ' . $filename );
+				return $cache[ $organization_id ][ $file_key ]['id'];
+			}
+		}
+
+		$asset = $this->upload_file( $file_path, $filename, $organization_id );
+
+		if ( $temp_file ) {
+			wp_delete_file( $temp_file );
+		}
+
+		if ( is_wp_error( $asset ) ) {
+			return $asset;
+		}
+
+		// Store the asset ID against the attachment, removing expired entries.
+		if ( $attachment_id && ! $temp_file ) {
+			$cache = get_post_meta( $attachment_id, $meta_key, true );
+			$cache = is_array( $cache ) ? $cache : array();
+			foreach ( $cache as $cached_organization_id => $files ) {
+				foreach ( $files as $cached_file_key => $cached_asset ) {
+					if ( $cached_asset['uploaded'] <= time() - ( 7 * DAY_IN_SECONDS ) ) {
+						unset( $cache[ $cached_organization_id ][ $cached_file_key ] );
+					}
+				}
+			}
+			$cache[ $organization_id ][ $file_key ] = array(
+				'id'       => $asset['id'],
+				'uploaded' => time(),
+			);
+			update_post_meta( $attachment_id, $meta_key, $cache );
+		}
+
+		return $asset['id'];
+
+	}
+
+	/**
+	 * Returns the local file path for the given Media Library URL.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $url            Image or Video URL.
+	 * @param   int    $attachment_id  Media Library Attachment ID (0 if not known).
+	 * @return  bool|string
+	 */
+	private function get_local_file_path( $url, $attachment_id = 0 ) {
+
+		$uploads = wp_upload_dir();
+
+		// Map the URL to a file in the uploads folder, ignoring http/https differences.
+		$base_url = trailingslashit( set_url_scheme( $uploads['baseurl'], 'https' ) );
+		$file_url = set_url_scheme( strtok( $url, '?' ), 'https' );
+		if ( strpos( $file_url, $base_url ) === 0 ) {
+			$file_path = realpath( trailingslashit( $uploads['basedir'] ) . rawurldecode( substr( $file_url, strlen( $base_url ) ) ) );
+			$base_dir  = realpath( $uploads['basedir'] );
+
+			// Don't allow the path to leave the uploads folder.
+			if ( $file_path && $base_dir && strpos( wp_normalize_path( $file_path ), trailingslashit( wp_normalize_path( $base_dir ) ) ) === 0 && is_file( $file_path ) ) {
+				return $file_path;
+			}
+		}
+
+		// Fall back to the attachment's file.
+		if ( $attachment_id ) {
+			$file_path = get_attached_file( $attachment_id );
+			if ( $file_path && is_file( $file_path ) ) {
+				return $file_path;
+			}
+		}
+
+		return false;
+
+	}
+
+	/**
+	 * Downloads the given URL to a temporary file.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $url    URL.
+	 * @return  \WP_Error|string    Temporary file path.
+	 */
+	private function download_file( $url ) {
+
+		if ( ! function_exists( 'download_url' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: download_file(): Downloading ' . $url );
+
+		return download_url( $url, $this->get_upload_timeout() );
+
+	}
+
+	/**
+	 * Uploads the given file to Buffer, returning the asset.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $file_path          File Path.
+	 * @param   string $filename           Filename, including the extension Buffer uses to determine the format.
+	 * @param   string $organization_id    Organization ID.
+	 * @return  \WP_Error|array
+	 */
+	public function upload_file( $file_path, $filename, $organization_id ) {
+
+		$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: upload_file(): Uploading ' . $filename . ' to organization ' . $organization_id );
+
+		// Bail if the file can't be read.
+		if ( ! is_file( $file_path ) || ! is_readable( $file_path ) ) {
+			return new \WP_Error( 'buffer_api_upload_file_missing', __( 'The image or video file could not be read.', 'wp-to-buffer' ) );
+		}
+
+		// Bail if Buffer doesn't support the format or size.
+		$file_size  = (int) filesize( $file_path );
+		$size_limit = $this->get_upload_size_limit( strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) ) );
+		if ( ! $size_limit ) {
+			return new \WP_Error(
+				'buffer_api_upload_unsupported_format',
+				/* translators: Filename */
+				sprintf( __( '%s is not a format Buffer supports.', 'wp-to-buffer' ), $filename )
+			);
+		}
+		if ( $file_size > $size_limit ) {
+			return new \WP_Error(
+				'buffer_api_upload_too_large',
+				/* translators: %1$s: Filename, %2$s: Maximum file size */
+				sprintf( __( '%1$s is larger than Buffer\'s maximum of %2$s.', 'wp-to-buffer' ), $filename, size_format( $size_limit ) )
+			);
+		}
+
+		// Bail if Buffer's upload rate limit was recently reached.
+		$rate_limit_error = $this->get_upload_rate_limit_error();
+		if ( is_wp_error( $rate_limit_error ) ) {
+			return $rate_limit_error;
+		}
+
+		// Bail if no access token.
+		if ( empty( $this->access_token ) ) {
+			return new \WP_Error( 'missing_access_token', __( 'No access token was specified', 'wp-to-buffer' ) );
+		}
+
+		// Fetch a new access token, if it's about to expire.
+		$result = $this->refresh_token();
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$metadata   = 'filename ' . base64_encode( $filename ) . ',organizationId ' . base64_encode( $organization_id ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+		$chunk_size = $this->get_upload_chunk_size();
+
+		if ( $file_size <= $chunk_size ) {
+			// Upload in a single request.
+			$response = $this->upload_request(
+				'POST',
+				$this->uploads_endpoint,
+				array(
+					'Content-Type'    => 'application/offset+octet-stream',
+					'Upload-Length'   => (string) $file_size,
+					'Upload-Metadata' => $metadata,
+				),
+				(string) file_get_contents( $file_path ) // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			);
+			$asset    = $this->parse_upload_response( $response, 201, $organization_id );
+		} else {
+			$asset = $this->upload_file_in_parts( $file_path, $file_size, $metadata, $chunk_size, $organization_id );
+		}
+
+		if ( is_wp_error( $asset ) ) {
+			$this->base->get_class( 'log' )->add_to_debug_log( sprintf( 'Buffer API: upload_file(): Error: [%s] %s', $asset->get_error_code(), $asset->get_error_message() ) );
+			return $asset;
+		}
+
+		// Bail if Buffer didn't return an asset, or couldn't process it.
+		if ( empty( $asset['id'] ) ) {
+			return new \WP_Error( 'buffer_api_upload_invalid_response', __( 'Buffer did not return an asset ID for the uploaded file.', 'wp-to-buffer' ) );
+		}
+		if ( isset( $asset['status'] ) && $asset['status'] === 'failed' ) {
+			return new \WP_Error(
+				'buffer_api_upload_failed',
+				/* translators: Filename */
+				sprintf( __( 'Buffer could not process %s.', 'wp-to-buffer' ), $filename )
+			);
+		}
+
+		$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: upload_file(): Success: asset ' . $asset['id'] . ( isset( $asset['status'] ) ? ' (' . $asset['status'] . ')' : '' ) );
+
+		return $asset;
+
+	}
+
+	/**
+	 * Uploads the given file to Buffer in parts, so large videos aren't read into memory at once.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $file_path          File Path.
+	 * @param   int    $file_size          File Size, in bytes.
+	 * @param   string $metadata           Upload-Metadata header.
+	 * @param   int    $chunk_size         Part size, in bytes.
+	 * @param   string $organization_id    Organization ID.
+	 * @return  \WP_Error|array
+	 */
+	private function upload_file_in_parts( $file_path, $file_size, $metadata, $chunk_size, $organization_id ) {
+
+		// Create the upload.
+		$response = $this->upload_request(
+			'POST',
+			$this->uploads_endpoint,
+			array(
+				'Upload-Length'   => (string) $file_size,
+				'Upload-Metadata' => $metadata,
+			)
+		);
+		$result   = $this->parse_upload_response( $response, 201, $organization_id );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$location = $this->get_upload_location( (string) wp_remote_retrieve_header( $response, 'location' ) );
+		if ( is_wp_error( $location ) ) {
+			return $location;
+		}
+
+		$handle = fopen( $file_path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+		if ( ! $handle ) {
+			return new \WP_Error( 'buffer_api_upload_file_missing', __( 'The image or video file could not be read.', 'wp-to-buffer' ) );
+		}
+
+		// Send each part; Buffer returns the asset with the last one.
+		$offset = 0;
+		$asset  = new \WP_Error( 'buffer_api_upload_incomplete', __( 'The upload to Buffer did not complete.', 'wp-to-buffer' ) );
+		while ( $offset < $file_size ) {
+			$chunk = fread( $handle, $chunk_size ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+			if ( $chunk === false || $chunk === '' ) {
+				$asset = new \WP_Error( 'buffer_api_upload_file_missing', __( 'The image or video file could not be read.', 'wp-to-buffer' ) );
+				break;
+			}
+
+			$is_last  = ( $offset + strlen( $chunk ) >= $file_size );
+			$response = $this->upload_request(
+				'PATCH',
+				$location,
+				array(
+					'Content-Type'  => 'application/offset+octet-stream',
+					'Upload-Offset' => (string) $offset,
+				),
+				$chunk
+			);
+			$asset    = $this->parse_upload_response( $response, ( $is_last ? 200 : 204 ), $organization_id );
+			if ( is_wp_error( $asset ) ) {
+				break;
+			}
+
+			$offset += strlen( $chunk );
+		}
+
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+
+		// Cancel an unfinished upload.
+		if ( is_wp_error( $asset ) ) {
+			$this->upload_request( 'DELETE', $location );
+		}
+
+		return $asset;
+
+	}
+
+	/**
+	 * Returns the upload URL from the Location header, only if it's on Buffer's uploads host,
+	 * so the access token is never sent elsewhere.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $location   Location header.
+	 * @return  \WP_Error|string
+	 */
+	private function get_upload_location( $location ) {
+
+		// Location may be relative to the uploads host.
+		if ( strpos( $location, '/' ) === 0 ) {
+			$location = 'https://' . wp_parse_url( $this->uploads_endpoint, PHP_URL_HOST ) . $location;
+		}
+
+		if ( wp_parse_url( $location, PHP_URL_SCHEME ) !== 'https' || wp_parse_url( $location, PHP_URL_HOST ) !== wp_parse_url( $this->uploads_endpoint, PHP_URL_HOST ) ) {
+			return new \WP_Error( 'buffer_api_upload_invalid_response', __( 'Buffer did not return a valid upload location.', 'wp-to-buffer' ) );
+		}
+
+		return $location;
+
+	}
+
+	/**
+	 * Sends a request to Buffer's uploads endpoint.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $method     HTTP Method.
+	 * @param   string $url        URL.
+	 * @param   array  $headers    Headers.
+	 * @param   string $body       Body.
+	 * @return  \WP_Error|array
+	 */
+	private function upload_request( $method, $url, $headers = array(), $body = '' ) {
+
+		return wp_remote_request(
+			$url,
+			array(
+				'method'      => $method,
+				'headers'     => array_merge(
+					array(
+						'Authorization' => 'Bearer ' . $this->access_token,
+						'Tus-Resumable' => '1.0.0',
+					),
+					$headers
+				),
+				'body'        => $body,
+				'timeout'     => $this->get_upload_timeout(),
+				'user-agent'  => $this->get_user_agent(),
+				'redirection' => 0,
+			)
+		);
+
+	}
+
+	/**
+	 * Parses a response from Buffer's uploads endpoint.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   array|\WP_Error $response           HTTP Response.
+	 * @param   int             $expected_code      Expected HTTP Code.
+	 * @param   string          $organization_id    Organization ID.
+	 * @return  \WP_Error|array
+	 */
+	private function parse_upload_response( $response, $expected_code, $organization_id ) {
+
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$http_code = (int) wp_remote_retrieve_response_code( $response );
+		$body      = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( $http_code === $expected_code ) {
+			return is_array( $body ) ? $body : array();
+		}
+
+		// Use Buffer's error message, if one was returned.
+		$message = '';
+		if ( is_array( $body ) ) {
+			foreach ( array( 'message', 'error_description', 'error' ) as $key ) {
+				if ( ! empty( $body[ $key ] ) && is_string( $body[ $key ] ) ) {
+					$message = $body[ $key ];
+					break;
+				}
+			}
+		}
+
+		switch ( $http_code ) {
+			case 429:
+				return $this->set_upload_rate_limit( wp_remote_retrieve_header( $response, 'retry-after' ) );
+
+			case 401:
+				return new \WP_Error(
+					'buffer_api_upload_unauthorized',
+					sprintf(
+						/* translators: Plugin Name */
+						__( 'Buffer rejected the access token when uploading an image or video. Click Reconnect at %s > Settings > Authentication.', 'wp-to-buffer' ),
+						$this->base->plugin->displayName
+					)
+				);
+
+			case 403:
+				// The connection doesn't have the assets:write scope; send URLs until it's reconnected.
+				$this->set_assets_scope( $organization_id, false );
+				return new \WP_Error(
+					'buffer_api_upload_forbidden',
+					sprintf(
+						/* translators: %1$s: Buffer error, %2$s: Plugin Name */
+						__( 'Buffer refused the upload (%1$s). Click Reconnect at %2$s > Settings > Authentication to allow images and videos to be uploaded.', 'wp-to-buffer' ),
+						( $message ? $message : '403 Forbidden' ),
+						$this->base->plugin->displayName
+					)
+				);
+
+			default:
+				return new \WP_Error(
+					'buffer_api_upload_error',
+					sprintf(
+						/* translators: %1$s: HTTP Code, %2$s: Buffer error */
+						__( 'Buffer could not upload the image or video (HTTP %1$s): %2$s', 'wp-to-buffer' ),
+						$http_code,
+						( $message ? $message : wp_remote_retrieve_response_message( $response ) )
+					)
+				);
+		}
+
+	}
+
+	/**
+	 * Returns Buffer's maximum file size for the given file extension, or false if unsupported.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $extension  File Extension.
+	 * @return  bool|int
+	 */
+	private function get_upload_size_limit( $extension ) {
+
+		switch ( $extension ) {
+			case 'jpg':
+			case 'jpeg':
+			case 'jfif':
+			case 'png':
+			case 'webp':
+			case 'heic':
+			case 'heif':
+			case 'hif':
+			case 'avif':
+				return 10 * MB_IN_BYTES;
+
+			case 'gif':
+				return 15 * MB_IN_BYTES;
+
+			case 'mp4':
+			case 'mov':
+			case 'm4v':
+			case 'avi':
+			case 'webm':
+				return 1024 * MB_IN_BYTES;
+
+			case 'pdf':
+				return 100 * MB_IN_BYTES;
+
+			default:
+				return false;
+		}
+
+	}
+
+	/**
+	 * Returns the size of each part when uploading a large file.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @return  int     Part size, in bytes.
+	 */
+	private function get_upload_chunk_size() {
+
+		/**
+		 * Defines the size of each part when uploading large files to Buffer. Files this size or smaller are sent in one request.
+		 *
+		 * @since   6.3.3
+		 *
+		 * @param   int     $chunk_size     Part size, in bytes.
+		 */
+		$chunk_size = (int) apply_filters( $this->base->plugin->filter_name . '_api_get_upload_chunk_size', 8 * MB_IN_BYTES );
+
+		// Buffer requires each part to be under 100 MB.
+		return min( max( $chunk_size, MB_IN_BYTES ), 99 * MB_IN_BYTES );
+
+	}
+
+	/**
+	 * Returns the maximum amount of time to wait for an upload request to complete.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @return  int     Timeout, in seconds.
+	 */
+	private function get_upload_timeout() {
+
+		/**
+		 * Defines the maximum time to allow an upload or download request to run.
+		 *
+		 * @since   6.3.3
+		 *
+		 * @param   int     $timeout    Timeout, in seconds.
+		 */
+		return (int) apply_filters( $this->base->plugin->filter_name . '_api_get_upload_timeout', 120 );
+
+	}
+
+	/**
+	 * Stores the time until which uploads are paused, based on Buffer's Retry-After header.
+	 * Uploads have their own rate limit, so this doesn't pause other API requests.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $retry_after    Retry-After header value (seconds or HTTP date).
+	 * @return  \WP_Error
+	 */
+	private function set_upload_rate_limit( $retry_after ) {
+
+		$seconds = $this->get_retry_after_seconds( $retry_after );
+
+		set_transient( $this->base->plugin->settingsName . '-upload-rate-limited', time() + $seconds, $seconds );
+
+		$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: set_upload_rate_limit(): Paused uploads for ' . $seconds . 's' );
+
+		return $this->get_upload_rate_limit_error();
+
+	}
+
+	/**
+	 * Returns an error if Buffer's upload rate limit was recently reached.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @return  bool|\WP_Error
+	 */
+	private function get_upload_rate_limit_error() {
+
+		$until = (int) get_transient( $this->base->plugin->settingsName . '-upload-rate-limited' );
+		if ( $until <= time() ) {
+			return false;
+		}
+
+		return new \WP_Error(
+			'buffer_api_upload_rate_limited',
+			sprintf(
+				/* translators: Time when uploads can be retried */
+				__( 'Buffer\'s upload limit was reached. Try again after %s.', 'wp-to-buffer' ),
+				wp_date( get_option( 'time_format' ), $until )
+			)
+		);
+
+	}
+
+	/**
+	 * Returns the number of seconds to wait from a Retry-After header.
+	 *
+	 * @since   6.3.3
+	 *
+	 * @param   string $retry_after    Retry-After header value (seconds or HTTP date).
+	 * @return  int
+	 */
+	private function get_retry_after_seconds( $retry_after ) {
+
+		// Retry-After can be a number of seconds or an HTTP date; default to 60 seconds if missing.
+		$seconds = is_numeric( $retry_after ) ? (int) $retry_after : ( strtotime( (string) $retry_after ) ? strtotime( (string) $retry_after ) - time() : 60 );
+
+		return max( 1, $seconds );
 
 	}
 
@@ -1440,9 +2379,7 @@ mutation CreatePost(
 	 */
 	private function set_rate_limit( $retry_after ) {
 
-		// Retry-After can be a number of seconds or an HTTP date; default to 60 seconds if missing.
-		$seconds = is_numeric( $retry_after ) ? (int) $retry_after : ( strtotime( (string) $retry_after ) ? strtotime( (string) $retry_after ) - time() : 60 );
-		$seconds = max( 1, $seconds );
+		$seconds = $this->get_retry_after_seconds( $retry_after );
 
 		set_transient( $this->base->plugin->settingsName . '-rate-limited', time() + $seconds, $seconds );
 
