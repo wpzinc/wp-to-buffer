@@ -288,7 +288,7 @@ class Buffer_API {
 	 */
 	public function get_registration_url() {
 
-		return 'https://join.buffer.com/wpzinc';
+		return $this->base->dashboard->append_utm_params_to_url( 'https://join.buffer.com/wpzinc', 'settings_auth_register' );
 
 	}
 
