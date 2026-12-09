@@ -3,9 +3,9 @@ Contributors: n7studios,wpzinc
 Donate link: https://www.wpzinc.com/plugins/wordpress-to-buffer-pro
 Tags: social media automation, auto post, buffer, social media scheduler, auto publish
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 6.3.2
+Stable tag: 6.3.3
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -13,7 +13,7 @@ Automatically post and schedule your WordPress content to Facebook, X/Twitter, L
 
 == Description ==
 
-Social Media Auto Poster connects your WordPress site to Buffer, enabling automatic social media publishing whenever you create or update content. Share your blog posts, pages, and custom post types to multiple social networks without manual posting.
+Social Media Auto Poster connects your WordPress site to [Buffer](https://join.buffer.com/wpzinc?utm_source=wp-to-buffer&utm_medium=readme&utm_campaign=general&utm_content=intro), enabling automatic social media publishing whenever you create or update content. Share your blog posts, pages, and custom post types to multiple social networks without manual posting.
 
 === Why Choose This Social Media Automation Plugin? ===
 
@@ -27,7 +27,7 @@ This plugin eliminates repetitive social media posting by automatically adding y
 
 **Dynamic Content Templates** - Customize each social media post using template tags that pull your post title, excerpt, content, featured image, categories, tags, and custom fields.
 
-Don't have a Buffer account? [Sign up for free](https://join.buffer.com/wpzinc)
+Don't have a Buffer account? [Sign up for free](https://join.buffer.com/wpzinc?utm_source=wp-to-buffer&utm_medium=readme&utm_campaign=general&utm_content=description)
 
 [youtube https://www.youtube.com/watch?v=GESEMwKSSQg]
 
@@ -124,7 +124,7 @@ For priority email support, comprehensive documentation, and faster response tim
 
 === Privacy and Data Usage ===
 
-Our [API](https://www.wpzinc.com/documentation/wordpress-buffer-pro/data/) connects your website to [Buffer](https://buffer.com/join/6392aeec568614de895ed38fafa7784b8718c77dc7800419bdfbbacaaaa793d8). An account with Buffer is required.
+Our [API](https://www.wpzinc.com/documentation/wordpress-buffer-pro/data/) connects your website to [Buffer](https://join.buffer.com/wpzinc?utm_source=wp-to-buffer&utm_medium=readme&utm_campaign=general&utm_content=privacy). An account with Buffer is required.
 
 We connect directly to your Buffer (buffer.com) account, via their API, to:
 - Fetch your social media profile names and IDs, 
@@ -182,7 +182,7 @@ The free version supports:
 
 = Do I need a paid Buffer account? =
 
-No. Buffer offers a free plan that works with this plugin. However, Buffer's free plan has limitations on the number of scheduled posts and connected social profiles. You can upgrade your Buffer plan at any time for additional features.
+No. Buffer offers a [free plan](https://join.buffer.com/wpzinc?utm_source=wp-to-buffer&utm_medium=readme&utm_campaign=general&utm_content=faq_free_plan) that works with this plugin. However, Buffer's free plan has limitations on the number of scheduled posts and connected social profiles. You can upgrade your Buffer plan at any time for additional features.
 
 = How does this differ from other auto posting plugins? =
 
@@ -307,6 +307,10 @@ Visit [our website](https://www.wpzinc.com/plugins/wordpress-to-buffer-pro/) to 
 4. Post-level Logging.
 
 == Changelog ==
+
+= 6.3.3 (2026-12-09) =
+* Added: WordPress 7.2 compatibility
+* Updated: Settings: Authentication: Add tracking parameters to the Buffer sign up link
 
 = 6.3.2 (2026-11-30) =
 * Fix: Notices: PHP 8.2+ deprecation notice "Automatic conversion of false to array is deprecated"
