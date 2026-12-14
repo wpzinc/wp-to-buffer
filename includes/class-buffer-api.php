@@ -45,13 +45,13 @@ class Buffer_API {
 	private $oauth_authorize_url = 'https://auth.buffer.com/';
 
 	/**
-	 * Holds the oAuth Gateway endpoint, used to exchange a code for an access token
+	 * Holds the WP Zinc Connect app server URL, which connects the Plugin to Buffer
 	 *
-	 * @since   3.3.3
+	 * @since   6.3.4
 	 *
 	 * @var     string
 	 */
-	private $redirect_uri = 'https://www.wpzinc.com/?oauth=bufferv2';
+	private $app_server_url = 'https://connect.wpzinc.com';
 
 	/**
 	 * Holds the API endpoint
@@ -113,6 +113,9 @@ class Buffer_API {
 		add_action( 'wp_to_buffer_output_auth', array( $this, 'output_oauth' ) );
 		add_action( 'wp_to_buffer_pro_output_auth', array( $this, 'output_oauth' ) );
 		add_action( 'admin_notices', array( $this, 'maybe_output_reconnect_notice' ) );
+		add_action( $this->base->plugin->filter_name . '_app_server_heartbeat', array( $this, 'app_server_heartbeat' ) );
+		add_action( 'update_option_' . $this->base->plugin->settingsName . '-accounts', array( $this, 'maybe_disconnect_app_server' ) );
+		add_action( 'delete_option_' . $this->base->plugin->settingsName . '-accounts', array( $this, 'maybe_disconnect_app_server' ) );
 
 	}
 
@@ -241,11 +244,11 @@ class Buffer_API {
 	}
 
 	/**
-	 * Returns the oAuth 2 URL used to begin the oAuth process
+	 * Returns the URL used to begin the oAuth process, which starts at the WP Zinc Connect app server
 	 *
 	 * @since   3.3.3
 	 *
-	 * @param   string $account_id     Existing Account ID (if included, is passed in the `state` parameter and ultimately back to the WordPress site to replace an account later on).
+	 * @param   string $account_id     Existing Account ID (if included, is passed back to the WordPress site to replace an account later on).
 	 * @return  string  oAuth URL
 	 */
 	public function get_oauth_url( $account_id = '' ) {
@@ -271,21 +274,58 @@ class Buffer_API {
 
 		// Build args.
 		$args = array(
-			'client_id'             => $this->client_id,
-			'redirect_uri'          => $this->redirect_uri,
-			'response_type'         => 'code',
-			'scope'                 => 'posts:write posts:read ideas:read ideas:write account:read account:write assets:read assets:write offline_access',
-			'state'                 => rawurlencode( $return_url ),
-			'code_challenge'        => $code_challenge,
-			'code_challenge_method' => 'S256',
-			'prompt'                => 'consent',
+			'plugin'         => $this->base->plugin->name,
+			'site_url'       => site_url(),
+			'return_url'     => $return_url,
+			'code_challenge' => $code_challenge,
+			'versions'       => $this->get_versions(),
 		);
+		if ( ! empty( $account_id ) ) {
+			$args['account_id'] = $account_id;
+		}
 
 		// Return OAuth URL.
-		return add_query_arg(
-			$args,
-			$this->oauth_authorize_url . 'auth'
-		);
+		return $this->get_app_server_url() . '/buffer/connect?' . http_build_query( $args, '', '&', PHP_QUERY_RFC3986 );
+
+	}
+
+	/**
+	 * Returns the Buffer OAuth Client ID.
+	 *
+	 * @since   6.3.4
+	 *
+	 * @return  string
+	 */
+	public function get_client_id() {
+
+		/**
+		 * Define the Buffer OAuth Client ID. Must match the app server's Client ID, as tokens are refreshed directly with Buffer.
+		 *
+		 * @since   6.3.4
+		 *
+		 * @param   string  $client_id  Client ID.
+		 */
+		return apply_filters( $this->base->plugin->filter_name . '_api_client_id', $this->client_id );
+
+	}
+
+	/**
+	 * Returns the WP Zinc Connect app server URL.
+	 *
+	 * @since   6.3.4
+	 *
+	 * @return  string
+	 */
+	public function get_app_server_url() {
+
+		/**
+		 * Define the WP Zinc Connect app server URL.
+		 *
+		 * @since   6.3.4
+		 *
+		 * @param   string  $app_server_url  App Server URL.
+		 */
+		return untrailingslashit( apply_filters( $this->base->plugin->filter_name . '_api_app_server_url', $this->app_server_url ) );
 
 	}
 
@@ -354,23 +394,24 @@ class Buffer_API {
 	}
 
 	/**
-	 * Exchanges the given code for an access token, refresh token and other data.
+	 * Exchanges the given exchange token from the app server for an access token, refresh token and other data.
 	 *
 	 * @since   6.0.0
 	 *
-	 * @param   string $authorization_code     Authorization Code, returned from get_oauth_url() flow.
+	 * @param   string $exchange_token     Exchange Token, returned from get_oauth_url() flow.
 	 * @return  \WP_Error|array
 	 */
-	public function get_access_token( $authorization_code ) {
+	public function get_access_token( $exchange_token ) {
 
-		$result = $this->oauth_request(
-			$this->oauth_authorize_url . 'token',
+		$result = $this->app_server_request(
+			'POST',
+			'api/buffer/token',
 			array(
-				'client_id'     => $this->client_id,
-				'grant_type'    => 'authorization_code',
-				'code'          => $authorization_code,
-				'redirect_uri'  => $this->redirect_uri,
-				'code_verifier' => $this->get_code_verifier(),
+				'exchange_token' => $exchange_token,
+				'code_verifier'  => $this->get_code_verifier(),
+				'site_url'       => site_url(),
+				'plugin'         => $this->base->plugin->name,
+				'versions'       => $this->get_versions(),
 			)
 		);
 
@@ -385,6 +426,29 @@ class Buffer_API {
 			return $result;
 		}
 
+		// Bail if the response is missing the tokens.
+		if ( empty( $result['access_token'] ) || empty( $result['refresh_token'] ) || empty( $result['expires_in'] ) ) {
+			return new \WP_Error( 'wpzinc_connect_invalid_response', __( 'WP Zinc Connect returned an invalid response. Please try again.', 'wp-to-buffer' ) );
+		}
+
+		// Tokens are refreshed directly with Buffer, so must be issued to this Plugin's Client ID.
+		if ( isset( $result['client_id'] ) && $result['client_id'] !== $this->get_client_id() ) {
+			$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: get_access_token(): Error: Client ID mismatch; app server = ' . $result['client_id'] . ', plugin = ' . $this->get_client_id() );
+			return new \WP_Error( 'wpzinc_connect_client_id_mismatch', __( 'Buffer connected using a different Client ID to this Plugin. Please contact support.', 'wp-to-buffer' ) );
+		}
+
+		if ( isset( $result['scope'] ) && ! in_array( 'assets:write', explode( ' ', $result['scope'] ), true ) ) {
+			$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: get_access_token(): assets:write scope not granted; scope = ' . $result['scope'] );
+		}
+
+		// Store the site secret, used for the app server's heartbeat and disconnect requests.
+		if ( ! empty( $result['site_secret'] ) ) {
+			update_option( $this->base->plugin->settingsName . '-site-secret', $result['site_secret'], false );
+			if ( ! wp_next_scheduled( $this->base->plugin->filter_name . '_app_server_heartbeat' ) ) {
+				wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', $this->base->plugin->filter_name . '_app_server_heartbeat' );
+			}
+		}
+
 		// Update the access and refresh tokens in this class.
 		$this->set_tokens( $result['access_token'], $result['refresh_token'], strtotime( '+' . $result['expires_in'] . ' seconds' ) );
 
@@ -397,6 +461,88 @@ class Buffer_API {
 			'refresh_token' => $this->refresh_token,
 			'token_expires' => $this->token_expires,
 		);
+
+	}
+
+	/**
+	 * Sends the daily heartbeat to the app server, with the Plugin's versions and connection status.
+	 *
+	 * @since   6.3.4
+	 */
+	public function app_server_heartbeat() {
+
+		// If the site isn't registered with the app server, there's nothing to send.
+		$site_secret = get_option( $this->base->plugin->settingsName . '-site-secret' );
+		if ( empty( $site_secret ) ) {
+			$this->forget_app_server();
+			return;
+		}
+
+		$scopes = $this->get_assets_scopes();
+		$result = $this->app_server_request(
+			'POST',
+			'api/sites/heartbeat',
+			array(
+				'versions' => $this->get_versions(),
+				'status'   => array(
+					'accounts'     => count( $this->base->get_class( 'settings' )->get_accounts() ),
+					'assets_scope' => ( empty( $scopes ) ? null : in_array( true, wp_list_pluck( $scopes, 'granted' ), true ) ),
+				),
+			),
+			$site_secret
+		);
+
+		// Forget the site secret if the app server no longer knows this site.
+		if ( is_wp_error( $result ) && $result->get_error_code() === 'unknown_site' ) {
+			$this->forget_app_server();
+		}
+
+	}
+
+	/**
+	 * Disconnects from the app server at the end of the request if no accounts remain.
+	 *
+	 * @since   6.3.4
+	 */
+	public function maybe_disconnect_app_server() {
+
+		// Defer to shutdown, as reconnecting deletes the account before adding it again.
+		if ( ! has_action( 'shutdown', array( $this, 'disconnect_app_server' ) ) ) {
+			add_action( 'shutdown', array( $this, 'disconnect_app_server' ) );
+		}
+
+	}
+
+	/**
+	 * Tells the app server this site has disconnected, if no accounts remain.
+	 *
+	 * @since   6.3.4
+	 */
+	public function disconnect_app_server() {
+
+		if ( $this->base->get_class( 'settings' )->account_connected() ) {
+			return;
+		}
+
+		$site_secret = get_option( $this->base->plugin->settingsName . '-site-secret' );
+		if ( empty( $site_secret ) ) {
+			return;
+		}
+
+		$this->app_server_request( 'DELETE', 'api/sites', array(), $site_secret );
+		$this->forget_app_server();
+
+	}
+
+	/**
+	 * Deletes the site secret and heartbeat event.
+	 *
+	 * @since   6.3.4
+	 */
+	private function forget_app_server() {
+
+		delete_option( $this->base->plugin->settingsName . '-site-secret' );
+		wp_clear_scheduled_hook( $this->base->plugin->filter_name . '_app_server_heartbeat' );
 
 	}
 
@@ -462,7 +608,7 @@ class Buffer_API {
 		$result = $this->oauth_request(
 			$this->oauth_authorize_url . 'token',
 			array(
-				'client_id'     => $this->client_id,
+				'client_id'     => $this->get_client_id(),
 				'grant_type'    => 'refresh_token',
 				'refresh_token' => $this->refresh_token,
 			)
@@ -495,7 +641,7 @@ class Buffer_API {
 			 * @param   string    $access_token  Access Token.
 			 * @param   string    $refresh_token Refresh Token.
 			 */
-			do_action( $this->base->plugin->filter_name . '_api_refresh_token_error', $result, $this->client_id, $this->access_token, $this->refresh_token );
+			do_action( $this->base->plugin->filter_name . '_api_refresh_token_error', $result, $this->get_client_id(), $this->access_token, $this->refresh_token );
 
 			$this->release_refresh_lock();
 
@@ -525,7 +671,7 @@ class Buffer_API {
 		 * @param   string  $previous_access_token   Existing Access Token.
 		 * @param   string  $previous_refresh_token  Existing Refresh Token.
 		 */
-		do_action( $this->base->plugin->filter_name . '_api_refresh_token', $result, $this->client_id, $this->access_token, $this->refresh_token );
+		do_action( $this->base->plugin->filter_name . '_api_refresh_token', $result, $this->get_client_id(), $this->access_token, $this->refresh_token );
 
 		$this->release_refresh_lock();
 
@@ -1478,7 +1624,7 @@ query {
 			$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: can_upload_assets(): Error: ' . $result->get_error_message() );
 		} elseif ( isset( $result['data']['account']['connectedApps'] ) && is_array( $result['data']['account']['connectedApps'] ) ) {
 			foreach ( $result['data']['account']['connectedApps'] as $app ) {
-				if ( isset( $app['clientId'], $app['scopes'] ) && $app['clientId'] === $this->client_id && in_array( 'assets:write', (array) $app['scopes'], true ) ) {
+				if ( isset( $app['clientId'], $app['scopes'] ) && $app['clientId'] === $this->get_client_id() && in_array( 'assets:write', (array) $app['scopes'], true ) ) {
 					$granted = true;
 					break;
 				}
@@ -2410,6 +2556,81 @@ query {
 				__( 'Buffer\'s rate limit was reached. Try again after %s.', 'wp-to-buffer' ),
 				wp_date( get_option( 'time_format' ), $until )
 			)
+		);
+
+	}
+
+	/**
+	 * Sends a request to the WP Zinc Connect app server.
+	 *
+	 * @since   6.3.4
+	 *
+	 * @param   string $method         HTTP Method.
+	 * @param   string $path           Path.
+	 * @param   array  $params         JSON body (optional).
+	 * @param   string $site_secret    Site Secret, for authenticated requests (optional).
+	 * @return  \WP_Error|array
+	 */
+	private function app_server_request( $method, $path, $params = array(), $site_secret = '' ) {
+
+		$headers = array(
+			'Accept'       => 'application/json',
+			'Content-Type' => 'application/json',
+		);
+		if ( ! empty( $site_secret ) ) {
+			$headers['Authorization'] = 'Bearer ' . $site_secret;
+		}
+
+		$response = wp_remote_request(
+			$this->get_app_server_url() . '/' . $path,
+			array(
+				'method'     => $method,
+				'headers'    => $headers,
+				'body'       => ( ! empty( $params ) ? wp_json_encode( $params ) : null ),
+				'timeout'    => $this->get_oauth_timeout(),
+				'user-agent' => $this->get_user_agent(),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: app_server_request(): ' . $path . ': Error: ' . $response->get_error_message() );
+			return $response;
+		}
+
+		$http_code = (int) wp_remote_retrieve_response_code( $response );
+		$body      = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( $http_code >= 200 && $http_code < 300 ) {
+			return ( is_array( $body ) ? $body : array() );
+		}
+
+		$this->base->get_class( 'log' )->add_to_debug_log( 'Buffer API: app_server_request(): ' . $path . ': HTTP ' . $http_code . ': ' . ( is_array( $body ) && isset( $body['message'] ) ? $body['message'] : '' ) );
+
+		return new \WP_Error(
+			( is_array( $body ) && ! empty( $body['error'] ) ? $body['error'] : 'wpzinc_connect_error' ),
+			( is_array( $body ) && ! empty( $body['message'] ) ? $body['message'] : sprintf(
+				/* translators: HTTP status code */
+				__( 'WP Zinc Connect returned HTTP %s. Please try again.', 'wp-to-buffer' ),
+				$http_code
+			) ),
+			array( 'status' => $http_code )
+		);
+
+	}
+
+	/**
+	 * Returns the Plugin, WordPress and PHP versions, sent to the app server.
+	 *
+	 * @since   6.3.4
+	 *
+	 * @return  array
+	 */
+	private function get_versions() {
+
+		return array(
+			'plugin'    => $this->base->plugin->version,
+			'wordpress' => get_bloginfo( 'version' ),
+			'php'       => PHP_VERSION,
 		);
 
 	}

@@ -130,12 +130,16 @@ We connect directly to your Buffer (buffer.com) account, via their API, to:
 - Fetch your social media profile names and IDs, 
 - Send your WordPress Posts to one or more of your social media profiles.  The profiles and content sent will depend on the plugin settings you have configured.
 
-We connect to our own [API](https://www.wpzinc.com/documentation/wordpress-buffer-pro/data/) to pass the following requests through to Buffer:
-- Connect our Plugin to Buffer, when you click the Authorize button (this obtains an access token from Buffer, once you have approved authorization)
+We connect to our own API, WP Zinc Connect (connect.wpzinc.com), when you click Connect or Reconnect, to:
+- Send you to Buffer to approve our Plugin's access, and exchange the result for an access token, which is passed back to your site. Access tokens are never stored by our API.
+- Register your site, so we can support your connection and see which versions are in use.
 
-Both of these are done via our own API, to ensure that no secret data (such as oAuth client secret keys) are included in this Plugin's code or made public.
+Our API stores:
+- Your site's URL, and the Plugin, WordPress and PHP versions,
+- Your Buffer account ID and email address, and your Buffer organization names, IDs and plans,
+- When your site connected, disconnected and last checked in, and any connection errors.
 
-We **never** store any information on our web site or API during this process.
+Once a day, the Plugin sends its versions, the number of connected Buffer accounts, and whether media uploads are permitted. When the last Buffer account is disconnected, the Plugin tells our API, which then marks your site as disconnected.
 
 == Installation ==
 
@@ -309,6 +313,7 @@ Visit [our website](https://www.wpzinc.com/plugins/wordpress-to-buffer-pro/) to 
 == Changelog ==
 
 = 6.3.4 (TBC) =
+* Added: Connecting to Buffer now uses WP Zinc Connect (connect.wpzinc.com). See the Privacy and Data Usage section for what's sent and stored
 * Added: Images are uploaded directly to Buffer. Click Reconnect at Settings > Authentication to enable this; until then, Buffer continues to fetch them from your site
 
 = 6.3.3 (2026-12-09) =
