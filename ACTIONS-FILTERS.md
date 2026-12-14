@@ -117,12 +117,6 @@
 						<td><a href="#wp_to_buffer_common_convert_wordpress_gmt_offset_to_offset_value"><code>wp_to_buffer_common_convert_wordpress_gmt_offset_to_offset_value</code></a></td>
 						<td>Converts WordPress' GMT Offset (e.g. -5, +3.3) to an offset value compatible with WordPress' DateTime object (e.g. -0500, +0330)</td>
 					</tr><tr>
-						<td colspan="3">../lib/social/includes/class-cron.php</td>
-					</tr><tr>
-						<td>&nbsp;</td>
-						<td><a href="#wp_to_buffer_cron_refresh_token_seconds_before_expiry"><code>wp_to_buffer_cron_refresh_token_seconds_before_expiry</code></a></td>
-						<td>The number of seconds before an access token expires to refresh it.</td>
-					</tr><tr>
 						<td colspan="3">../lib/social/includes/class-publish.php</td>
 					</tr><tr>
 						<td>&nbsp;</td>
@@ -220,10 +214,6 @@
 						<td>Returns a skeleton status object for the given action, used when defining new status(es)</td>
 					</tr><tr>
 						<td>&nbsp;</td>
-						<td><a href="#wp_to_buffer_settings_validate_status"><code>wp_to_buffer_settings_validate_status</code></a></td>
-						<td>Filters status settings during validation, allowing them to be changed.</td>
-					</tr><tr>
-						<td>&nbsp;</td>
 						<td><a href="#wp_to_buffer_update_option"><code>wp_to_buffer_update_option</code></a></td>
 						<td>Filters the key and value pair before saving to the options table.</td>
 					</tr><tr>
@@ -256,8 +246,12 @@
 						<td colspan="3">../includes/class-buffer-api.php</td>
 					</tr><tr>
 						<td>&nbsp;</td>
-						<td><a href="#wp_to_buffer_pro_api_get_timeout"><code>wp_to_buffer_pro_api_get_timeout</code></a></td>
+						<td><a href="#wp_to_buffer_api_get_timeout"><code>wp_to_buffer_api_get_timeout</code></a></td>
 						<td>Defines the maximum time to allow the API request to run.</td>
+					</tr><tr>
+						<td>&nbsp;</td>
+						<td><a href="#wp_to_buffer_api_get_oauth_timeout"><code>wp_to_buffer_api_get_oauth_timeout</code></a></td>
+						<td>Defines the maximum time to allow a token request to run.</td>
 					</tr>
 					</tbody>
 				</table><h3 id="wp_to_buffer_get_status_post_type_options">
@@ -324,7 +318,7 @@ add_filter( 'wp_to_buffer_get_schedule_options', function( $schedule, $post_type
 </pre>
 <h3 id="wp_to_buffer_get_google_business_start_date_options">
 						wp_to_buffer_get_google_business_start_date_options
-						<code>lib/social/includes/class-common.php::126</code>
+						<code>lib/social/includes/class-common.php::127</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the available start date options for a Google Business Profile status.</p><h4>Parameters</h4>
 					<table>
@@ -339,6 +333,10 @@ add_filter( 'wp_to_buffer_get_schedule_options', function( $schedule, $post_type
 							<td>$schedule</td>
 							<td>array</td>
 							<td>Schedule Options.</td>
+						</tr><tr>
+							<td>Post</td>
+							<td>bool|string $post_type</td>
+							<td>Type</td>
 						</tr>
 						</tbody>
 					</table><h4>Usage</h4>
@@ -351,7 +349,7 @@ add_filter( 'wp_to_buffer_get_google_business_start_date_options', function( $sc
 </pre>
 <h3 id="wp_to_buffer_get_google_business_end_date_options">
 						wp_to_buffer_get_google_business_end_date_options
-						<code>lib/social/includes/class-common.php::155</code>
+						<code>lib/social/includes/class-common.php::157</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the available start date options for a Google Business Profile status.</p><h4>Parameters</h4>
 					<table>
@@ -366,6 +364,10 @@ add_filter( 'wp_to_buffer_get_google_business_start_date_options', function( $sc
 							<td>$schedule</td>
 							<td>array</td>
 							<td>Schedule Options.</td>
+						</tr><tr>
+							<td>Post</td>
+							<td>bool|string $post_type</td>
+							<td>Type</td>
 						</tr>
 						</tbody>
 					</table><h4>Usage</h4>
@@ -378,7 +380,7 @@ add_filter( 'wp_to_buffer_get_google_business_end_date_options', function( $sche
 </pre>
 <h3 id="wp_to_buffer_get_post_types">
 						wp_to_buffer_get_post_types
-						<code>lib/social/includes/class-common.php::194</code>
+						<code>lib/social/includes/class-common.php::196</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the available Post Type Objects that can have statues defined and be sent to social media.</p><h4>Parameters</h4>
 					<table>
@@ -405,7 +407,7 @@ add_filter( 'wp_to_buffer_get_post_types', function( $types ) {
 </pre>
 <h3 id="wp_to_buffer_get_excluded_post_types">
 						wp_to_buffer_get_excluded_post_types
-						<code>lib/social/includes/class-common.php::225</code>
+						<code>lib/social/includes/class-common.php::227</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the Post Type Objects that cannot have statues defined and not be sent to social media.</p><h4>Parameters</h4>
 					<table>
@@ -432,7 +434,7 @@ add_filter( 'wp_to_buffer_get_excluded_post_types', function( $types ) {
 </pre>
 <h3 id="wp_to_buffer_get_excluded_taxonomies">
 						wp_to_buffer_get_excluded_taxonomies
-						<code>lib/social/includes/class-common.php::254</code>
+						<code>lib/social/includes/class-common.php::256</code>
 					</h3><h4>Overview</h4>
 						<p>Defines taxonomies to exclude from the Conditions: Taxonomies dropdowns for each individual status.</p><h4>Parameters</h4>
 					<table>
@@ -459,7 +461,7 @@ add_filter( 'wp_to_buffer_get_excluded_taxonomies', function( $taxonomies ) {
 </pre>
 <h3 id="wp_to_buffer_get_taxonomies">
 						wp_to_buffer_get_taxonomies
-						<code>lib/social/includes/class-common.php::293</code>
+						<code>lib/social/includes/class-common.php::295</code>
 					</h3><h4>Overview</h4>
 						<p>Defines available taxonomies for the given Post Type, which are used in the Conditions: Taxonomies dropdowns for each individual status.</p><h4>Parameters</h4>
 					<table>
@@ -490,7 +492,7 @@ add_filter( 'wp_to_buffer_get_taxonomies', function( $taxonomies, $post_type ) {
 </pre>
 <h3 id="wp_to_buffer_get_all_taxonomies">
 						wp_to_buffer_get_all_taxonomies
-						<code>lib/social/includes/class-common.php::330</code>
+						<code>lib/social/includes/class-common.php::332</code>
 					</h3><h4>Overview</h4>
 						<p>Defines available taxonomies, regardless of Post Type, which are used in the Conditions: Taxonomies dropdowns for each individual status.</p><h4>Parameters</h4>
 					<table>
@@ -517,7 +519,7 @@ add_filter( 'wp_to_buffer_get_all_taxonomies', function( $taxonomies ) {
 </pre>
 <h3 id="wp_to_buffer_get_tags">
 						wp_to_buffer_get_tags
-						<code>lib/social/includes/class-common.php::432</code>
+						<code>lib/social/includes/class-common.php::434</code>
 					</h3><h4>Overview</h4>
 						<p>Defines Dynamic Status Tags that can be inserted into status(es) for the given Post Type. These tags are also added to any 'Insert Tag' dropdowns.</p><h4>Parameters</h4>
 					<table>
@@ -548,7 +550,7 @@ add_filter( 'wp_to_buffer_get_tags', function( $tags, $post_type ) {
 </pre>
 <h3 id="wp_to_buffer_get_post_actions">
 						wp_to_buffer_get_post_actions
-						<code>lib/social/includes/class-common.php::486</code>
+						<code>lib/social/includes/class-common.php::488</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the Post actions which trigger status(es) to be sent to social media.</p><h4>Parameters</h4>
 					<table>
@@ -575,7 +577,7 @@ add_filter( 'wp_to_buffer_get_post_actions', function( $actions ) {
 </pre>
 <h3 id="wp_to_buffer_get_post_actions_past_tense">
 						wp_to_buffer_get_post_actions_past_tense
-						<code>lib/social/includes/class-common.php::516</code>
+						<code>lib/social/includes/class-common.php::518</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the Post actions which trigger status(es) to be sent to social media, with labels set to the past tense.</p><h4>Parameters</h4>
 					<table>
@@ -602,7 +604,7 @@ add_filter( 'wp_to_buffer_get_post_actions_past_tense', function( $actions ) {
 </pre>
 <h3 id="wp_to_buffer_get_tags_excluded_from_character_limit">
 						wp_to_buffer_get_tags_excluded_from_character_limit
-						<code>lib/social/includes/class-common.php::548</code>
+						<code>lib/social/includes/class-common.php::550</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the tags that cannot have a character limit applied to them, as doing so would wrongly concatenate data (e.g. a URL would become malformed).</p><h4>Parameters</h4>
 					<table>
@@ -629,7 +631,7 @@ add_filter( 'wp_to_buffer_get_tags_excluded_from_character_limit', function( $ta
 </pre>
 <h3 id="wp_to_buffer_get_transient_expiration_time">
 						wp_to_buffer_get_transient_expiration_time
-						<code>lib/social/includes/class-common.php::574</code>
+						<code>lib/social/includes/class-common.php::576</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the number of seconds before expiring transients.</p><h4>Parameters</h4>
 					<table>
@@ -656,7 +658,7 @@ add_filter( 'wp_to_buffer_get_transient_expiration_time', function( $expiration_
 </pre>
 <h3 id="wp_to_buffer_get_log_filters">
 						wp_to_buffer_get_log_filters
-						<code>lib/social/includes/class-common.php::608</code>
+						<code>lib/social/includes/class-common.php::610</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the registered filters that can be used on the Log WP_List_Tables.</p><h4>Parameters</h4>
 					<table>
@@ -699,9 +701,9 @@ add_filter( 'wp_to_buffer_get_log_filters', function( $filters ) {
 							<td>array</td>
 							<td>Featured Image Dropdown Options.</td>
 						</tr><tr>
-							<td>$network</td>
-							<td>string</td>
-							<td>Social Network.</td>
+							<td>Social</td>
+							<td>bool|string $network</td>
+							<td>Network.</td>
 						</tr><tr>
 							<td>$post_type</td>
 							<td>string</td>
@@ -757,7 +759,7 @@ add_filter( 'wp_to_buffer_image_get_images_sources_convert', function( $image_id
 </pre>
 <h3 id="wp_to_buffer_admin_get_autocomplete_configuration">
 						wp_to_buffer_admin_get_autocomplete_configuration
-						<code>lib/social/includes/class-admin.php::606</code>
+						<code>lib/social/includes/class-admin.php::605</code>
 					</h3><h4>Overview</h4>
 						<p>Defines configuration for tribute.js autocomplete instances for Tags, Facebook Pages and Twitter Username mentions.</p><h4>Parameters</h4>
 					<table>
@@ -772,10 +774,6 @@ add_filter( 'wp_to_buffer_image_get_images_sources_convert', function( $image_id
 							<td>$autocomplete_configuration</td>
 							<td>array</td>
 							<td>Autocomplete Configuration.</td>
-						</tr><tr>
-							<td>$post_type</td>
-							<td>string</td>
-							<td>Post Type.</td>
 						</tr>
 						</tbody>
 					</table><h4>Usage</h4>
@@ -788,7 +786,7 @@ add_filter( 'wp_to_buffer_admin_get_autocomplete_configuration', function( $auto
 </pre>
 <h3 id="wp_to_buffer_admin_admin_menu_minimum_capability">
 						wp_to_buffer_admin_admin_menu_minimum_capability
-						<code>lib/social/includes/class-admin.php::632</code>
+						<code>lib/social/includes/class-admin.php::630</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the minimum capability required to access the Plugin's Menu and Sub Menus</p><h4>Parameters</h4>
 					<table>
@@ -807,10 +805,10 @@ add_filter( 'wp_to_buffer_admin_get_autocomplete_configuration', function( $auto
 						</tbody>
 					</table><h4>Usage</h4>
 <pre>
-add_filter( 'wp_to_buffer_admin_admin_menu_minimum_capability', function( $minimum_capability ) {
+add_filter( 'wp_to_buffer_admin_admin_menu_minimum_capability', function( 'manage_options' ) {
 	// ... your code here
 	// Return value
-	return $minimum_capability;
+	return 'manage_options';
 }, 10, 1 );
 </pre>
 <h3 id="wp_to_buffer_notices_get_success_notices">
@@ -832,7 +830,7 @@ add_filter( 'wp_to_buffer_admin_admin_menu_minimum_capability', function( $minim
 							<td>Success Notices.</td>
 						</tr><tr>
 							<td>$notices</td>
-							<td>object</td>
+							<td>array</td>
 							<td>Success and Error Notices.</td>
 						</tr>
 						</tbody>
@@ -863,7 +861,7 @@ add_filter( 'wp_to_buffer_notices_get_success_notices', function( $success_notic
 							<td>Warning Notices.</td>
 						</tr><tr>
 							<td>$notices</td>
-							<td>object</td>
+							<td>array</td>
 							<td>Success, Warning and Error Notices.</td>
 						</tr>
 						</tbody>
@@ -894,7 +892,7 @@ add_filter( 'wp_to_buffer_notices_get_warning_notices', function( $warning_notic
 							<td>Error Notices.</td>
 						</tr><tr>
 							<td>$notices</td>
-							<td>object</td>
+							<td>array</td>
 							<td>Success and Error Notices.</td>
 						</tr>
 						</tbody>
@@ -908,7 +906,7 @@ add_filter( 'wp_to_buffer_notices_get_error_notices', function( $error_notices, 
 </pre>
 <h3 id="wp_to_buffer_notices_get_notices">
 						wp_to_buffer_notices_get_notices
-						<code>lib/social/includes/class-notices.php::327</code>
+						<code>lib/social/includes/class-notices.php::332</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the success and error notices to return.</p><h4>Parameters</h4>
 					<table>
@@ -935,7 +933,7 @@ add_filter( 'wp_to_buffer_notices_get_notices', function( $notices ) {
 </pre>
 <h3 id="wp_to_buffer_notices_save">
 						wp_to_buffer_notices_save
-						<code>lib/social/includes/class-notices.php::371</code>
+						<code>lib/social/includes/class-notices.php::367</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the success and error notices to save.</p><h4>Parameters</h4>
 					<table>
@@ -987,36 +985,9 @@ add_filter( 'wp_to_buffer_common_convert_wordpress_gmt_offset_to_offset_value', 
 	return $gmt_offset;
 }, 10, 1 );
 </pre>
-<h3 id="wp_to_buffer_cron_refresh_token_seconds_before_expiry">
-						wp_to_buffer_cron_refresh_token_seconds_before_expiry
-						<code>lib/social/includes/class-cron.php::390</code>
-					</h3><h4>Overview</h4>
-						<p>The number of seconds before an access token expires to refresh it.</p><h4>Parameters</h4>
-					<table>
-						<thead>
-							<tr>
-								<th>Parameter</th>
-								<th>Type</th>
-								<th>Description</th>
-							</tr>
-						</thead>
-						<tbody><tr>
-							<td>$seconds</td>
-							<td>int</td>
-							<td>Seconds before expiry.</td>
-						</tr>
-						</tbody>
-					</table><h4>Usage</h4>
-<pre>
-add_filter( 'wp_to_buffer_cron_refresh_token_seconds_before_expiry', function( $seconds ) {
-	// ... your code here
-	// Return value
-	return $seconds;
-}, 10, 1 );
-</pre>
 <h3 id="wp_to_buffer_publish_statuses">
 						wp_to_buffer_publish_statuses
-						<code>lib/social/includes/class-publish.php::663</code>
+						<code>lib/social/includes/class-publish.php::654</code>
 					</h3><h4>Overview</h4>
 						<p>Determine the statuses to send, just before they're sent. Statuses can be added, edited and/or deleted as necessary here.</p><h4>Parameters</h4>
 					<table>
@@ -1051,7 +1022,7 @@ add_filter( 'wp_to_buffer_publish_statuses', function( $statuses, $post_id, $act
 </pre>
 <h3 id="wp_to_buffer_publish_build_args">
 						wp_to_buffer_publish_build_args
-						<code>lib/social/includes/class-publish.php::885</code>
+						<code>lib/social/includes/class-publish.php::877</code>
 					</h3><h4>Overview</h4>
 						<p>Determine the standardised arguments array to send via the API for a status message's settings.</p><h4>Parameters</h4>
 					<table>
@@ -1068,7 +1039,7 @@ add_filter( 'wp_to_buffer_publish_statuses', function( $statuses, $post_id, $act
 							<td>API standardised arguments.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr><tr>
 							<td>$profile_id</td>
@@ -1098,7 +1069,7 @@ add_filter( 'wp_to_buffer_publish_build_args', function( $args, $post, $profile_
 </pre>
 <h3 id="wp_to_buffer_publish_parse_text_term_hashtag">
 						wp_to_buffer_publish_parse_text_term_hashtag
-						<code>lib/social/includes/class-publish.php::1045</code>
+						<code>lib/social/includes/class-publish.php::1034</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the Taxonomy Term Hashtag to replace the status template tag.</p><h4>Parameters</h4>
 					<table>
@@ -1114,7 +1085,7 @@ add_filter( 'wp_to_buffer_publish_build_args', function( $args, $post, $profile_
 							<td>string</td>
 							<td>Term Name.</td>
 						</tr><tr>
-							<td>$tag_params['taxonomy_term_format']</td>
+							<td>$taxonomy_term_format</td>
 							<td>string</td>
 							<td>Term</td>
 						</tr><tr>
@@ -1122,7 +1093,7 @@ add_filter( 'wp_to_buffer_publish_build_args', function( $args, $post, $profile_
 							<td>WP_Term</td>
 							<td>Term.</td>
 						</tr><tr>
-							<td>$tag_params['taxonomy']</td>
+							<td>$taxonomy</td>
 							<td>string</td>
 							<td>Taxonomy.</td>
 						</tr><tr>
@@ -1141,7 +1112,7 @@ add_filter( 'wp_to_buffer_publish_parse_text_term_hashtag', function( $term_name
 </pre>
 <h3 id="wp_to_buffer_term">
 						wp_to_buffer_term
-						<code>lib/social/includes/class-publish.php::1059</code>
+						<code>lib/social/includes/class-publish.php::1048</code>
 					</h3><h4>Overview</h4>
 						<p>Backward compat filter to define the Taxonomy Term Name to replace the status template tag. _publish_parse_text_term_name and _publish_parse_text_term_hashtag should be used instead.</p><h4>Parameters</h4>
 					<table>
@@ -1161,7 +1132,7 @@ add_filter( 'wp_to_buffer_publish_parse_text_term_hashtag', function( $term_name
 							<td>string</td>
 							<td>Term Name.</td>
 						</tr><tr>
-							<td>$tag_params['taxonomy']</td>
+							<td>$taxonomy</td>
 							<td>string</td>
 							<td>Taxonomy.</td>
 						</tr><tr>
@@ -1169,7 +1140,7 @@ add_filter( 'wp_to_buffer_publish_parse_text_term_hashtag', function( $term_name
 							<td>string</td>
 							<td>Status Text.</td>
 						</tr><tr>
-							<td>$tag_params['taxonomy_term_format']</td>
+							<td>$taxonomy_term_format</td>
 							<td>string</td>
 							<td>Term Format.</td>
 						</tr>
@@ -1184,7 +1155,7 @@ add_filter( 'wp_to_buffer_term', function( $term_name, $term->name, $tag_params[
 </pre>
 <h3 id="wp_to_buffer_publish_parse_text">
 						wp_to_buffer_publish_parse_text
-						<code>lib/social/includes/class-publish.php::1110</code>
+						<code>lib/social/includes/class-publish.php::1099</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the parsed status message text on a status.</p><h4>Parameters</h4>
 					<table>
@@ -1213,11 +1184,11 @@ add_filter( 'wp_to_buffer_term', function( $term_name, $term->name, $tag_params[
 							<td>All Registered Tag Search and Replacements.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr><tr>
 							<td>$author</td>
-							<td>WP_User</td>
+							<td>\WP_User</td>
 							<td>WordPress User (Author).</td>
 						</tr>
 						</tbody>
@@ -1231,7 +1202,7 @@ add_filter( 'wp_to_buffer_publish_parse_text', function( $text, $message, $searc
 </pre>
 <h3 id="wp_to_buffer_publish_parse_google_business_start_date_  statusgooglebusinessstart_date_option">
 						wp_to_buffer_publish_parse_google_business_start_date_  statusgooglebusinessstart_date_option
-						<code>lib/social/includes/class-publish.php::1212</code>
+						<code>lib/social/includes/class-publish.php::1201</code>
 					</h3><h4>Overview</h4>
 						<p>Allows integrations to define the status' start date for a Google Business Profile Offer or Event.</p><h4>Parameters</h4>
 					<table>
@@ -1256,7 +1227,7 @@ add_filter( 'wp_to_buffer_publish_parse_text', function( $text, $message, $searc
 							<td>Status.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr>
 						</tbody>
@@ -1270,7 +1241,7 @@ add_filter( 'wp_to_buffer_publish_parse_google_business_start_date_  statusgoogl
 </pre>
 <h3 id="wp_to_buffer_publish_parse_google_business_end_date_  statusgooglebusinessend_date_option">
 						wp_to_buffer_publish_parse_google_business_end_date_  statusgooglebusinessend_date_option
-						<code>lib/social/includes/class-publish.php::1272</code>
+						<code>lib/social/includes/class-publish.php::1261</code>
 					</h3><h4>Overview</h4>
 						<p>Allows integrations to define the status' end date for a Google Business Profile Offer or Event.</p><h4>Parameters</h4>
 					<table>
@@ -1295,7 +1266,7 @@ add_filter( 'wp_to_buffer_publish_parse_google_business_start_date_  statusgoogl
 							<td>Status.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr>
 						</tbody>
@@ -1309,7 +1280,7 @@ add_filter( 'wp_to_buffer_publish_parse_google_business_end_date_  statusgoogleb
 </pre>
 <h3 id="wp_to_buffer_publish_apply_text_transformation">
 						wp_to_buffer_publish_apply_text_transformation
-						<code>lib/social/includes/class-publish.php::1434</code>
+						<code>lib/social/includes/class-publish.php::1423</code>
 					</h3><h4>Overview</h4>
 						<p>Applies the given transformation to the given value</p><h4>Parameters</h4>
 					<table>
@@ -1340,7 +1311,7 @@ add_filter( 'wp_to_buffer_publish_apply_text_transformation', function( $value, 
 </pre>
 <h3 id="wp_to_buffer_publish_get_all_possible_searches_replacements">
 						wp_to_buffer_publish_get_all_possible_searches_replacements
-						<code>lib/social/includes/class-publish.php::1474</code>
+						<code>lib/social/includes/class-publish.php::1463</code>
 					</h3><h4>Overview</h4>
 						<p>Registers any additional status message tags, and their Post data replacements, that are supported.</p><h4>Parameters</h4>
 					<table>
@@ -1357,11 +1328,11 @@ add_filter( 'wp_to_buffer_publish_apply_text_transformation', function( $value, 
 							<td>Registered Supported Tags and their Replacements.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr><tr>
 							<td>$author</td>
-							<td>WP_User</td>
+							<td>\WP_User</td>
 							<td>WordPress User (Author of the Post).</td>
 						</tr>
 						</tbody>
@@ -1375,7 +1346,7 @@ add_filter( 'wp_to_buffer_publish_get_all_possible_searches_replacements', funct
 </pre>
 <h3 id="wp_to_buffer_publish_register_post_searches_replacements">
 						wp_to_buffer_publish_register_post_searches_replacements
-						<code>lib/social/includes/class-publish.php::1548</code>
+						<code>lib/social/includes/class-publish.php::1537</code>
 					</h3><h4>Overview</h4>
 						<p>Registers any additional status message tags, and their Post data replacements, that are supported for the given Post.</p><h4>Parameters</h4>
 					<table>
@@ -1392,7 +1363,7 @@ add_filter( 'wp_to_buffer_publish_get_all_possible_searches_replacements', funct
 							<td>Registered Supported Tags and their Replacements.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr><tr>
 							<td>$taxonomies</td>
@@ -1410,7 +1381,7 @@ add_filter( 'wp_to_buffer_publish_register_post_searches_replacements', function
 </pre>
 <h3 id="wp_to_buffer_publish_get_title">
 						wp_to_buffer_publish_get_title
-						<code>lib/social/includes/class-publish.php::1577</code>
+						<code>lib/social/includes/class-publish.php::1566</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the dynamic {title} replacement, when a Post's status is being built.</p><h4>Parameters</h4>
 					<table>
@@ -1427,7 +1398,7 @@ add_filter( 'wp_to_buffer_publish_register_post_searches_replacements', function
 							<td>Post Title.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr>
 						</tbody>
@@ -1441,7 +1412,7 @@ add_filter( 'wp_to_buffer_publish_get_title', function( $title, $post ) {
 </pre>
 <h3 id="wp_to_buffer_publish_get_excerpt">
 						wp_to_buffer_publish_get_excerpt
-						<code>lib/social/includes/class-publish.php::1622</code>
+						<code>lib/social/includes/class-publish.php::1611</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the dynamic {excerpt} replacement, when a Post's status is being built.</p><h4>Parameters</h4>
 					<table>
@@ -1458,7 +1429,7 @@ add_filter( 'wp_to_buffer_publish_get_title', function( $title, $post ) {
 							<td>Post Excerpt.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr>
 						</tbody>
@@ -1472,7 +1443,7 @@ add_filter( 'wp_to_buffer_publish_get_excerpt', function( $excerpt, $post ) {
 </pre>
 <h3 id="wp_to_buffer_publish_get_content">
 						wp_to_buffer_publish_get_content
-						<code>lib/social/includes/class-publish.php::1699</code>
+						<code>lib/social/includes/class-publish.php::1688</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the dynamic {content} replacement, when a Post's status is being built.</p><h4>Parameters</h4>
 					<table>
@@ -1489,7 +1460,7 @@ add_filter( 'wp_to_buffer_publish_get_excerpt', function( $excerpt, $post ) {
 							<td>Post Content.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr><tr>
 							<td>$is_gutenberg_request_content</td>
@@ -1507,7 +1478,7 @@ add_filter( 'wp_to_buffer_publish_get_content', function( $content, $post, $is_g
 </pre>
 <h3 id="wp_to_buffer_publish_get_date">
 						wp_to_buffer_publish_get_date
-						<code>lib/social/includes/class-publish.php::1726</code>
+						<code>lib/social/includes/class-publish.php::1715</code>
 					</h3><h4>Overview</h4>
 						<p>Returns the date in the locale specified in WordPress.private function get_date( $post ) {$date = date_i18n( get_option( 'date_format' ), strtotime( $post->post_date ) );/ Filters the dynamic {date} replacement, when a Post's status is being built.</p><h4>Parameters</h4>
 					<table>
@@ -1520,7 +1491,7 @@ add_filter( 'wp_to_buffer_publish_get_content', function( $content, $post, $is_g
 						</thead>
 						<tbody><tr>
 							<td>WordPress</td>
-							<td>WP_Post $post</td>
+							<td>\WP_Post $post</td>
 							<td>Post.</td>
 						</tr><tr>
 							<td>$date</td>
@@ -1528,7 +1499,7 @@ add_filter( 'wp_to_buffer_publish_get_content', function( $content, $post, $is_g
 							<td>Date.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr>
 						</tbody>
@@ -1542,7 +1513,7 @@ add_filter( 'wp_to_buffer_publish_get_date', function( $date, $post ) {
 </pre>
 <h3 id="wp_to_buffer_publish_get_permalink">
 						wp_to_buffer_publish_get_permalink
-						<code>lib/social/includes/class-publish.php::1769</code>
+						<code>lib/social/includes/class-publish.php::1758</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the Post's Permalink, including or excluding a trailing slash, depending on the Plugin settings</p><h4>Parameters</h4>
 					<table>
@@ -1559,7 +1530,7 @@ add_filter( 'wp_to_buffer_publish_get_date', function( $date, $post ) {
 							<td>WordPress Post Permalink.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr><tr>
 							<td>$force_trailing_forwardslash</td>
@@ -1577,7 +1548,7 @@ add_filter( 'wp_to_buffer_publish_get_permalink', function( $url, $post, $force_
 </pre>
 <h3 id="wp_to_buffer_publish_get_short_permalink">
 						wp_to_buffer_publish_get_short_permalink
-						<code>lib/social/includes/class-publish.php::1797</code>
+						<code>lib/social/includes/class-publish.php::1786</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the Post's Permalink, including or excluding a trailing slash, depending on the Plugin settings</p><h4>Parameters</h4>
 					<table>
@@ -1594,7 +1565,7 @@ add_filter( 'wp_to_buffer_publish_get_permalink', function( $url, $post, $force_
 							<td>WordPress Post Permalink.</td>
 						</tr><tr>
 							<td>$post</td>
-							<td>WP_Post</td>
+							<td>\WP_Post</td>
 							<td>WordPress Post.</td>
 						</tr>
 						</tbody>
@@ -1608,7 +1579,7 @@ add_filter( 'wp_to_buffer_publish_get_short_permalink', function( $url, $post ) 
 </pre>
 <h3 id="wp_to_buffer_publish_apply_word_limit">
 						wp_to_buffer_publish_apply_word_limit
-						<code>lib/social/includes/class-publish.php::1949</code>
+						<code>lib/social/includes/class-publish.php::1938</code>
 					</h3><h4>Overview</h4>
 						<p>Applies the given word limit to the given text.</p><h4>Parameters</h4>
 					<table>
@@ -1643,7 +1614,7 @@ add_filter( 'wp_to_buffer_publish_apply_word_limit', function( $text, $word_limi
 </pre>
 <h3 id="wp_to_buffer_publish_apply_sentence_limit">
 						wp_to_buffer_publish_apply_sentence_limit
-						<code>lib/social/includes/class-publish.php::2010</code>
+						<code>lib/social/includes/class-publish.php::1999</code>
 					</h3><h4>Overview</h4>
 						<p>Applies the given sentence limit to the given text.</p><h4>Parameters</h4>
 					<table>
@@ -1678,7 +1649,7 @@ add_filter( 'wp_to_buffer_publish_apply_sentence_limit', function( $text, $sente
 </pre>
 <h3 id="wp_to_buffer_publish_apply_character_limit">
 						wp_to_buffer_publish_apply_character_limit
-						<code>lib/social/includes/class-publish.php::2051</code>
+						<code>lib/social/includes/class-publish.php::2040</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the character limited text.</p><h4>Parameters</h4>
 					<table>
@@ -1775,7 +1746,7 @@ add_filter( 'wp_to_buffer_update_settings', function( $settings, $type, $existin
 </pre>
 <h3 id="wp_to_buffer_default_installation_settings">
 						wp_to_buffer_default_installation_settings
-						<code>lib/social/includes/class-settings.php::258</code>
+						<code>lib/social/includes/class-settings.php::275</code>
 					</h3><h4>Overview</h4>
 						<p>Filters Default Post Type Settings used on Plugin Activation before they are returned.</p><h4>Parameters</h4>
 					<table>
@@ -1790,10 +1761,6 @@ add_filter( 'wp_to_buffer_update_settings', function( $settings, $type, $existin
 							<td>$settings</td>
 							<td>array</td>
 							<td>Settings.</td>
-						</tr><tr>
-							<td>$type</td>
-							<td>string</td>
-							<td>Post Type.</td>
 						</tr>
 						</tbody>
 					</table><h4>Usage</h4>
@@ -1806,7 +1773,7 @@ add_filter( 'wp_to_buffer_default_installation_settings', function( $settings ) 
 </pre>
 <h3 id="wp_to_buffer_settings_get_default_status">
 						wp_to_buffer_settings_get_default_status
-						<code>lib/social/includes/class-settings.php::497</code>
+						<code>lib/social/includes/class-settings.php::514</code>
 					</h3><h4>Overview</h4>
 						<p>Returns a skeleton status object for the given action, used when defining new status(es)</p><h4>Parameters</h4>
 					<table>
@@ -1831,36 +1798,9 @@ add_filter( 'wp_to_buffer_settings_get_default_status', function( $status ) {
 	return $status;
 }, 10, 1 );
 </pre>
-<h3 id="wp_to_buffer_settings_validate_status">
-						wp_to_buffer_settings_validate_status
-						<code>lib/social/includes/class-settings.php::607</code>
-					</h3><h4>Overview</h4>
-						<p>Filters status settings during validation, allowing them to be changed.</p><h4>Parameters</h4>
-					<table>
-						<thead>
-							<tr>
-								<th>Parameter</th>
-								<th>Type</th>
-								<th>Description</th>
-							</tr>
-						</thead>
-						<tbody><tr>
-							<td>$status</td>
-							<td>array</td>
-							<td>Status.</td>
-						</tr>
-						</tbody>
-					</table><h4>Usage</h4>
-<pre>
-add_filter( 'wp_to_buffer_settings_validate_status', function( $status ) {
-	// ... your code here
-	// Return value
-	return $status;
-}, 10, 1 );
-</pre>
 <h3 id="wp_to_buffer_update_option">
 						wp_to_buffer_update_option
-						<code>lib/social/includes/class-settings.php::956</code>
+						<code>lib/social/includes/class-settings.php::986</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the key and value pair before saving to the options table.</p><h4>Parameters</h4>
 					<table>
@@ -1891,7 +1831,7 @@ add_filter( 'wp_to_buffer_update_option', function( $value, $key ) {
 </pre>
 <h3 id="wp_to_buffer_api_request_timeout">
 						wp_to_buffer_api_request_timeout
-						<code>lib/social/includes/class-api.php::92</code>
+						<code>lib/social/includes/class-api.php::110</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the number of seconds before timing out a request to the remote API.</p><h4>Parameters</h4>
 					<table>
@@ -1945,7 +1885,7 @@ add_filter( 'wp_to_buffer_validate_check_for_duplicates_status_keys', function( 
 </pre>
 <h3 id="wp_to_buffer_get_log">
 						wp_to_buffer_get_log
-						<code>lib/social/includes/class-log.php::505</code>
+						<code>lib/social/includes/class-log.php::507</code>
 					</h3><h4>Overview</h4>
 						<p>Filters the log entries before output.</p><h4>Parameters</h4>
 					<table>
@@ -1976,7 +1916,7 @@ add_filter( 'wp_to_buffer_get_log', function( $log, $post_id ) {
 </pre>
 <h3 id="wp_to_buffer_log_get_result_options">
 						wp_to_buffer_log_get_result_options
-						<code>lib/social/includes/class-log.php::572</code>
+						<code>lib/social/includes/class-log.php::574</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the available result options</p><h4>Parameters</h4>
 					<table>
@@ -2003,7 +1943,7 @@ add_filter( 'wp_to_buffer_log_get_result_options', function( $result_options ) {
 </pre>
 <h3 id="wp_to_buffer_log_get_log_levels">
 						wp_to_buffer_log_get_log_levels
-						<code>lib/social/includes/class-log.php::604</code>
+						<code>lib/social/includes/class-log.php::606</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the available log levels</p><h4>Parameters</h4>
 					<table>
@@ -2028,9 +1968,9 @@ add_filter( 'wp_to_buffer_log_get_log_levels', function( $log_levels ) {
 	return $log_levels;
 }, 10, 1 );
 </pre>
-<h3 id="wp_to_buffer_pro_api_get_timeout">
-						wp_to_buffer_pro_api_get_timeout
-						<code>includes/class-buffer-api.php::1217</code>
+<h3 id="wp_to_buffer_api_get_timeout">
+						wp_to_buffer_api_get_timeout
+						<code>includes/class-buffer-api.php::1402</code>
 					</h3><h4>Overview</h4>
 						<p>Defines the maximum time to allow the API request to run.</p><h4>Parameters</h4>
 					<table>
@@ -2049,10 +1989,37 @@ add_filter( 'wp_to_buffer_log_get_log_levels', function( $log_levels ) {
 						</tbody>
 					</table><h4>Usage</h4>
 <pre>
-add_filter( 'wp_to_buffer_pro_api_get_timeout', function( $timeout ) {
+add_filter( 'wp_to_buffer_api_get_timeout', function( $timeout ) {
 	// ... your code here
 	// Return value
 	return $timeout;
+}, 10, 1 );
+</pre>
+<h3 id="wp_to_buffer_api_get_oauth_timeout">
+						wp_to_buffer_api_get_oauth_timeout
+						<code>includes/class-buffer-api.php::1428</code>
+					</h3><h4>Overview</h4>
+						<p>Defines the maximum time to allow a token request to run.</p><h4>Parameters</h4>
+					<table>
+						<thead>
+							<tr>
+								<th>Parameter</th>
+								<th>Type</th>
+								<th>Description</th>
+							</tr>
+						</thead>
+						<tbody><tr>
+							<td>$timeout</td>
+							<td>int</td>
+							<td>Timeout, in seconds.</td>
+						</tr>
+						</tbody>
+					</table><h4>Usage</h4>
+<pre>
+add_filter( 'wp_to_buffer_api_get_oauth_timeout', function( 60 ) {
+	// ... your code here
+	// Return value
+	return 60;
 }, 10, 1 );
 </pre>
 <h1>Actions</h1><table>
@@ -2119,7 +2086,7 @@ do_action( 'wp_to_buffer_save_settings_auth', function(  ) {
 </pre>
 <h3 id="wp_to_buffer_admin_admin_menu">
 						wp_to_buffer_admin_admin_menu
-						<code>lib/social/includes/class-admin.php::641</code>
+						<code>lib/social/includes/class-admin.php::651</code>
 					</h3><h4>Overview</h4>
 						<p>Add settings menus and sub menus for the Plugin's settings.</p><h4>Parameters</h4>
 					<table>
@@ -2144,7 +2111,7 @@ do_action( 'wp_to_buffer_admin_admin_menu', function( $minimum_capability ) {
 </pre>
 <h3 id="wp_to_buffer_notices_delete_notices">
 						wp_to_buffer_notices_delete_notices
-						<code>lib/social/includes/class-notices.php::400</code>
+						<code>lib/social/includes/class-notices.php::396</code>
 					</h3><h4>Parameters</h4>
 					<table>
 						<thead>
@@ -2164,7 +2131,7 @@ do_action( 'wp_to_buffer_notices_delete_notices', function(  ) {
 </pre>
 <h3 id="wp_to_buffer_api_refresh_token_error">
 						wp_to_buffer_api_refresh_token_error
-						<code>includes/class-buffer-api.php::431</code>
+						<code>includes/class-buffer-api.php::484</code>
 					</h3><h4>Overview</h4>
 						<p>Perform any actions when refreshing an expired access token fails.</p><h4>Parameters</h4>
 					<table>
@@ -2177,7 +2144,7 @@ do_action( 'wp_to_buffer_notices_delete_notices', function(  ) {
 						</thead>
 						<tbody><tr>
 							<td>$result</td>
-							<td>WP_Error</td>
+							<td>\WP_Error</td>
 							<td>Error from API.</td>
 						</tr><tr>
 							<td>$client_id</td>
@@ -2201,7 +2168,7 @@ do_action( 'wp_to_buffer_api_refresh_token_error', function( $result, $client_id
 </pre>
 <h3 id="wp_to_buffer_api_refresh_token">
 						wp_to_buffer_api_refresh_token
-						<code>includes/class-buffer-api.php::453</code>
+						<code>includes/class-buffer-api.php::514</code>
 					</h3><h4>Overview</h4>
 						<p>Perform any actions with the new access token, such as saving it.</p><h4>Parameters</h4>
 					<table>

@@ -3,7 +3,7 @@ Contributors: n7studios,wpzinc
 Donate link: https://www.wpzinc.com/plugins/wordpress-to-buffer-pro
 Tags: social media automation, auto post, buffer, social media scheduler, auto publish
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 6.3.3
 License: GPLv3 or later
@@ -308,8 +308,11 @@ Visit [our website](https://www.wpzinc.com/plugins/wordpress-to-buffer-pro/) to 
 
 == Changelog ==
 
-= 6.3.3 (2026-12-02) =
+= 6.3.4 (TBC) =
 * Added: Images are uploaded directly to Buffer. Click Reconnect at Settings > Authentication to enable this; until then, Buffer continues to fetch them from your site
+
+= 6.3.3 (2026-12-09) =
+* Added: WordPress 7.2 compatibility
 * Updated: Settings: Authentication: Add tracking parameters to the Buffer sign up link
 
 = 6.3.2 (2026-11-30) =

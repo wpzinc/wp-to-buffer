@@ -65,7 +65,7 @@ class Buffer_API {
 	/**
 	 * Holds the uploads endpoint, used to upload images and videos to Buffer
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @var     string
 	 */
@@ -1185,7 +1185,7 @@ mutation CreatePost(
 	 * Builds the assets for a status, uploading images and videos to Buffer
 	 * where possible, and falling back to sending their URLs.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   array $params         Params.
 	 * @param   bool  $force_upload   Upload again, ignoring any stored asset IDs.
@@ -1292,7 +1292,7 @@ mutation CreatePost(
 	/**
 	 * Returns whether any of the given assets reference an uploaded asset ID.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   array $assets     Assets.
 	 * @return  bool
@@ -1315,7 +1315,7 @@ mutation CreatePost(
 	 * Retries creating a post when an uploaded asset no longer exists on Buffer,
 	 * or a video is still processing.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   \WP_Error $result     Error from the first createPost request.
 	 * @param   string    $query      GraphQL Query.
@@ -1357,7 +1357,7 @@ mutation CreatePost(
 	 * Returns the Buffer Organization ID to upload media to for the given profile,
 	 * or false if media can't be uploaded and URLs should be sent instead.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $profile_id     Profile ID.
 	 * @return  bool|string
@@ -1380,7 +1380,7 @@ mutation CreatePost(
 	/**
 	 * Returns the Buffer Organization ID (Account ID) that the given profile belongs to.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $profile_id     Profile ID.
 	 * @return  bool|string
@@ -1400,7 +1400,7 @@ mutation CreatePost(
 	/**
 	 * Returns whether images and videos should be uploaded to Buffer for the given Organization.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $organization_id    Organization ID.
 	 * @return  bool
@@ -1410,7 +1410,7 @@ mutation CreatePost(
 		/**
 		 * Whether to upload images and videos to Buffer, instead of sending their URLs.
 		 *
-		 * @since   6.3.3
+		 * @since   6.3.4
 		 *
 		 * @param   bool    $use_asset_uploads  Upload images and videos.
 		 * @param   string  $organization_id    Organization ID.
@@ -1422,7 +1422,7 @@ mutation CreatePost(
 	/**
 	 * Returns whether an image or video's URL should be sent to Buffer if uploading it fails.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @return  bool
 	 */
@@ -1432,7 +1432,7 @@ mutation CreatePost(
 		 * Whether to send an image or video's URL to Buffer if uploading it fails.
 		 * Return false once Buffer stops accepting URLs, so the status fails with the upload error.
 		 *
-		 * @since   6.3.3
+		 * @since   6.3.4
 		 *
 		 * @param   bool    $fallback   Send the URL if the upload fails.
 		 */
@@ -1444,7 +1444,7 @@ mutation CreatePost(
 	 * Returns whether the connection for the given Organization has the scope
 	 * needed to upload media, checking Buffer's connected apps if not yet known.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $organization_id    Organization ID.
 	 * @return  bool
@@ -1496,7 +1496,7 @@ query {
 	/**
 	 * Returns whether each Organization's connection can upload media.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @return  array
 	 */
@@ -1511,7 +1511,7 @@ query {
 	/**
 	 * Stores whether the given Organization's connection can upload media.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $organization_id    Organization ID.
 	 * @param   bool   $granted            Scope granted.
@@ -1532,7 +1532,7 @@ query {
 	 * Outputs a notice on the Settings screen when a connected account needs reconnecting
 	 * to allow images and videos to be uploaded to Buffer.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 */
 	public function maybe_output_reconnect_notice() {
 
@@ -1572,7 +1572,7 @@ query {
 	 * Returns the Buffer asset ID for the given image or video URL, uploading it
 	 * if it hasn't been uploaded to the Organization in the last 6 days.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $url                Image or Video URL.
 	 * @param   int    $attachment_id      Media Library Attachment ID (0 if not known).
@@ -1641,7 +1641,7 @@ query {
 	/**
 	 * Returns the local file path for the given Media Library URL.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $url            Image or Video URL.
 	 * @param   int    $attachment_id  Media Library Attachment ID (0 if not known).
@@ -1679,7 +1679,7 @@ query {
 	/**
 	 * Downloads the given URL to a temporary file.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $url    URL.
 	 * @return  \WP_Error|string    Temporary file path.
@@ -1699,7 +1699,7 @@ query {
 	/**
 	 * Uploads the given file to Buffer, returning the asset.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $file_path          File Path.
 	 * @param   string $filename           Filename, including the extension Buffer uses to determine the format.
@@ -1796,7 +1796,7 @@ query {
 	/**
 	 * Uploads the given file to Buffer in parts, so large videos aren't read into memory at once.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $file_path          File Path.
 	 * @param   int    $file_size          File Size, in bytes.
@@ -1874,7 +1874,7 @@ query {
 	 * Returns the upload URL from the Location header, only if it's on Buffer's uploads host,
 	 * so the access token is never sent elsewhere.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $location   Location header.
 	 * @return  \WP_Error|string
@@ -1897,7 +1897,7 @@ query {
 	/**
 	 * Sends a request to Buffer's uploads endpoint.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $method     HTTP Method.
 	 * @param   string $url        URL.
@@ -1930,7 +1930,7 @@ query {
 	/**
 	 * Parses a response from Buffer's uploads endpoint.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   array|\WP_Error $response           HTTP Response.
 	 * @param   int             $expected_code      Expected HTTP Code.
@@ -2005,7 +2005,7 @@ query {
 	/**
 	 * Returns Buffer's maximum file size for the given file extension, or false if unsupported.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $extension  File Extension.
 	 * @return  bool|int
@@ -2046,7 +2046,7 @@ query {
 	/**
 	 * Returns the size of each part when uploading a large file.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @return  int     Part size, in bytes.
 	 */
@@ -2055,7 +2055,7 @@ query {
 		/**
 		 * Defines the size of each part when uploading large files to Buffer. Files this size or smaller are sent in one request.
 		 *
-		 * @since   6.3.3
+		 * @since   6.3.4
 		 *
 		 * @param   int     $chunk_size     Part size, in bytes.
 		 */
@@ -2069,7 +2069,7 @@ query {
 	/**
 	 * Returns the maximum amount of time to wait for an upload request to complete.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @return  int     Timeout, in seconds.
 	 */
@@ -2078,7 +2078,7 @@ query {
 		/**
 		 * Defines the maximum time to allow an upload or download request to run.
 		 *
-		 * @since   6.3.3
+		 * @since   6.3.4
 		 *
 		 * @param   int     $timeout    Timeout, in seconds.
 		 */
@@ -2090,7 +2090,7 @@ query {
 	 * Stores the time until which uploads are paused, based on Buffer's Retry-After header.
 	 * Uploads have their own rate limit, so this doesn't pause other API requests.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $retry_after    Retry-After header value (seconds or HTTP date).
 	 * @return  \WP_Error
@@ -2110,7 +2110,7 @@ query {
 	/**
 	 * Returns an error if Buffer's upload rate limit was recently reached.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @return  bool|\WP_Error
 	 */
@@ -2135,7 +2135,7 @@ query {
 	/**
 	 * Returns the number of seconds to wait from a Retry-After header.
 	 *
-	 * @since   6.3.3
+	 * @since   6.3.4
 	 *
 	 * @param   string $retry_after    Retry-After header value (seconds or HTTP date).
 	 * @return  int

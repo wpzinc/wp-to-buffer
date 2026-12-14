@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP to Buffer 6.2.0\n"
+"Project-Id-Version: WP to Buffer 6.3.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-to-buffer\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-19T08:26:06+00:00\n"
+"POT-Creation-Date: 2026-12-09T02:33:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-to-buffer\n"
@@ -39,21 +39,46 @@ msgstr ""
 msgid "https://www.wpzinc.com"
 msgstr ""
 
-#: includes/class-buffer-api.php:129
-msgid "Connect a Buffer Account"
+#: includes/class-buffer-api.php:120
+msgid "Connect an additional Buffer Account"
 msgstr ""
 
-#: includes/class-buffer-api.php:407
-msgid "No refresh token available; cannot refresh access token."
+#: includes/class-buffer-api.php:402
+#: includes/class-buffer-api.php:433
+msgid "No refresh token exists"
 msgstr ""
 
-#: includes/class-buffer-api.php:546
+#: includes/class-buffer-api.php:426
+msgid "Another request is refreshing the Buffer connection. Please try again."
+msgstr ""
+
+#. translators: %1$s: Error message, %2$s: Plugin Name
+#: includes/class-buffer-api.php:468
+#, php-format
+msgid "Buffer did not respond when refreshing the connection (%1$s). As recommended by Buffer, the connection has been cleared to prevent it being revoked. Click Reconnect at %2$s > Settings > Authentication."
+msgstr ""
+
+#: includes/class-buffer-api.php:698
 msgid "Organization not found."
+msgstr ""
+
+#: includes/class-buffer-api.php:1195
+msgid "Buffer accepted the status, but failed to publish it to the social network. Log in to Buffer and view the failed post for the reason."
+msgstr ""
+
+#: includes/class-buffer-api.php:1290
+msgid "No access token was specified"
+msgstr ""
+
+#. translators: Time when requests can be retried
+#: includes/class-buffer-api.php:1473
+#, php-format
+msgid "Buffer's rate limit was reached. Try again after %s."
 msgstr ""
 
 #. translators: %1$s: Plugin Name, %2$s: Plugin Name
 #. translators: %1$s: Plugin Name, %2$s: Social Media Service Name (Buffer, Hootsuite)
-#: includes/class-buffer-api.php:1286
+#: includes/class-buffer-api.php:1557
 #: lib/social/includes/class-admin.php:379
 #, php-format
 msgid "%1$s uses a new API. Please click the `Reconnect` button at %2$s Settings > Authentication to reconnect your account. You won't need to do this again."
@@ -64,7 +89,7 @@ msgid "Add to End of Queue"
 msgstr ""
 
 #: includes/class-wp-to-buffer.php:139
-#: lib/social/includes/class-admin.php:665
+#: lib/social/includes/class-admin.php:675
 #: lib/social/views/settings-auth-required.php:19
 #: lib/social/views/settings.php:18
 #: lib/social/views/settings.php:40
@@ -79,11 +104,11 @@ msgstr ""
 
 #: includes/class-wp-to-buffer.php:147
 #: lib/shared/class-admin-ui.php:481
-#: lib/social/views/settings-auth.php:161
-#: lib/social/views/settings-auth.php:282
-#: lib/social/views/settings-auth.php:455
-#: lib/social/views/settings-auth.php:485
-#: lib/social/views/settings-auth.php:515
+#: lib/social/views/settings-auth.php:168
+#: lib/social/views/settings-auth.php:289
+#: lib/social/views/settings-auth.php:462
+#: lib/social/views/settings-auth.php:492
+#: lib/social/views/settings-auth.php:522
 #: lib/social/views/settings-post-action-status-upgrade.php:41
 #: lib/social/views/settings-post-actionheader-upgrade-profile.php:29
 #: lib/social/views/settings-post-actionheader-upgrade.php:29
@@ -259,27 +284,27 @@ msgstr ""
 msgid "Please rate %1$s %2$s on %3$s to help us grow %4$s. Thanks!"
 msgstr ""
 
-#: lib/shared/class-admin-ui.php:777
-msgid "No file was uploaded"
-msgstr ""
-
-#: lib/shared/class-admin-ui.php:781
+#: lib/shared/class-admin-ui.php:782
 msgid "Could not determine file type"
 msgstr ""
 
-#: lib/shared/class-admin-ui.php:786
+#: lib/shared/class-admin-ui.php:787
 msgid "Error when uploading file."
 msgstr ""
 
-#: lib/shared/class-admin-ui.php:799
+#: lib/shared/class-admin-ui.php:800
 msgid "Could not extract the supplied ZIP file."
 msgstr ""
 
-#: lib/shared/class-admin-ui.php:834
+#: lib/shared/class-admin-ui.php:816
+msgid "The supplied ZIP file does not contain a JSON settings file."
+msgstr ""
+
+#: lib/shared/class-admin-ui.php:840
 msgid "Supplied file is not a valid JSON settings file, or has become corrupt."
 msgstr ""
 
-#: lib/shared/class-admin-ui.php:848
+#: lib/shared/class-admin-ui.php:854
 msgid "Settings imported."
 msgstr ""
 
@@ -484,7 +509,7 @@ msgstr ""
 
 #. translators: Social Media Service Name (Buffer, Hootsuite)
 #: lib/social/includes/class-admin.php:451
-#: lib/social/includes/class-log.php:1062
+#: lib/social/includes/class-log.php:1081
 #, php-format
 msgid "No log entries exist, or no status updates have been sent to %s."
 msgstr ""
@@ -505,70 +530,86 @@ msgstr ""
 msgid "Saved!"
 msgstr ""
 
-#: lib/social/includes/class-admin.php:705
+#: lib/social/includes/class-admin.php:715
 msgid "Settings saved successfully."
 msgstr ""
 
 #. translators: %1$s: Post Type, %2$s: Social Media Service Name (Buffer, Hootsuite), %3$s: Documentation URL
-#: lib/social/includes/class-admin.php:785
+#: lib/social/includes/class-admin.php:795
 #, php-format
 msgid "To send %1$s to %2$s, at least one action on the Defaults tab must be enabled with a status defined, and at least one social media profile must be enabled below by clicking the applicable profile name and ticking the \"Account Enabled\" box."
 msgstr ""
 
-#: lib/social/includes/class-admin.php:790
+#: lib/social/includes/class-admin.php:800
 msgid "See Documentation"
 msgstr ""
 
-#: lib/social/includes/class-admin.php:955
+#: lib/social/includes/class-admin.php:962
 msgid "Profiles refreshed successfully."
 msgstr ""
 
 #. translators: Social Media Service Name (Buffer, Hootsuite)
-#: lib/social/includes/class-admin.php:987
+#: lib/social/includes/class-admin.php:994
 #, php-format
 msgid "%s account disconnected successfully."
 msgstr ""
 
-#: lib/social/includes/class-admin.php:1012
+#: lib/social/includes/class-admin.php:1019
 msgid "Nonce field is missing. Settings NOT saved."
 msgstr ""
 
-#: lib/social/includes/class-admin.php:1020
+#: lib/social/includes/class-admin.php:1027
 msgid "Invalid nonce specified. Settings NOT saved."
 msgstr ""
 
-#: lib/social/includes/class-admin.php:1070
+#: lib/social/includes/class-admin.php:1077
 msgid "Statuses field is missing. Settings NOT saved."
 msgstr ""
 
 #: lib/social/includes/class-ajax.php:63
+#: lib/social/includes/class-ajax.php:97
+#: lib/social/includes/class-ajax.php:150
+#: lib/social/includes/class-ajax.php:195
+#: lib/social/includes/class-ajax.php:223
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: lib/social/includes/class-ajax.php:68
 msgid "No user ID was provided."
 msgstr ""
 
-#: lib/social/includes/class-ajax.php:66
+#: lib/social/includes/class-ajax.php:71
 msgid "No username was provided."
 msgstr ""
 
-#: lib/social/includes/class-ajax.php:92
-#: lib/social/includes/class-ajax.php:138
+#: lib/social/includes/class-ajax.php:102
+#: lib/social/includes/class-ajax.php:158
 msgid "No post type was provided."
 msgstr ""
 
-#: lib/social/includes/class-ajax.php:95
+#: lib/social/includes/class-ajax.php:105
 msgid "No statuses were provided."
 msgstr ""
 
-#: lib/social/includes/class-ajax.php:135
+#: lib/social/includes/class-ajax.php:114
+msgid "The post type is not supported."
+msgstr ""
+
+#: lib/social/includes/class-ajax.php:155
 msgid "No status was provided."
 msgstr ""
 
-#: lib/social/includes/class-ajax.php:141
+#: lib/social/includes/class-ajax.php:161
 msgid "No post action was provided."
 msgstr ""
 
-#: lib/social/includes/class-ajax.php:167
-#: lib/social/includes/class-ajax.php:190
+#: lib/social/includes/class-ajax.php:187
+#: lib/social/includes/class-ajax.php:215
 msgid "No post ID was provided."
+msgstr ""
+
+#: lib/social/includes/class-api.php:136
+msgid "Invalid request method."
 msgstr ""
 
 #: lib/social/includes/class-common.php:54
@@ -592,114 +633,114 @@ msgid "Post Immediately"
 msgstr ""
 
 #: lib/social/includes/class-common.php:117
-#: lib/social/includes/class-common.php:146
+#: lib/social/includes/class-common.php:147
 msgid "Custom Field / Post Meta Value"
 msgstr ""
 
-#: lib/social/includes/class-common.php:354
+#: lib/social/includes/class-common.php:356
 msgid "Site Name"
 msgstr ""
 
-#: lib/social/includes/class-common.php:355
+#: lib/social/includes/class-common.php:357
 msgid "Post Title"
 msgstr ""
 
-#: lib/social/includes/class-common.php:356
+#: lib/social/includes/class-common.php:358
 msgid "Post Excerpt (Full)"
 msgstr ""
 
-#: lib/social/includes/class-common.php:358
+#: lib/social/includes/class-common.php:360
 msgid "Enter the maximum number of characters the Post Excerpt should display."
 msgstr ""
 
-#: lib/social/includes/class-common.php:361
+#: lib/social/includes/class-common.php:363
 msgid "Post Excerpt (Character Limited)"
 msgstr ""
 
-#: lib/social/includes/class-common.php:364
+#: lib/social/includes/class-common.php:366
 msgid "Enter the maximum number of words the Post Excerpt should display."
 msgstr ""
 
-#: lib/social/includes/class-common.php:367
+#: lib/social/includes/class-common.php:369
 msgid "Post Excerpt (Word Limited)"
 msgstr ""
 
-#: lib/social/includes/class-common.php:370
+#: lib/social/includes/class-common.php:372
 msgid "Enter the maximum number of sentences the Post Excerpt should display."
 msgstr ""
 
-#: lib/social/includes/class-common.php:373
+#: lib/social/includes/class-common.php:375
 msgid "Post Excerpt (Sentence Limited)"
 msgstr ""
 
-#: lib/social/includes/class-common.php:375
+#: lib/social/includes/class-common.php:377
 msgid "Post Content (Full)"
 msgstr ""
 
-#: lib/social/includes/class-common.php:376
+#: lib/social/includes/class-common.php:378
 msgid "Post Content (Up to More Tag)"
 msgstr ""
 
-#: lib/social/includes/class-common.php:378
+#: lib/social/includes/class-common.php:380
 msgid "Enter the maximum number of characters the Post Content should display."
 msgstr ""
 
-#: lib/social/includes/class-common.php:381
+#: lib/social/includes/class-common.php:383
 msgid "Post Content (Character Limited)"
 msgstr ""
 
-#: lib/social/includes/class-common.php:384
+#: lib/social/includes/class-common.php:386
 msgid "Enter the maximum number of words the Post Content should display."
 msgstr ""
 
-#: lib/social/includes/class-common.php:387
+#: lib/social/includes/class-common.php:389
 msgid "Post Content (Word Limited)"
 msgstr ""
 
-#: lib/social/includes/class-common.php:390
+#: lib/social/includes/class-common.php:392
 msgid "Enter the maximum number of sentences the Post Content should display."
 msgstr ""
 
-#: lib/social/includes/class-common.php:393
+#: lib/social/includes/class-common.php:395
 msgid "Post Content (Sentence Limited)"
 msgstr ""
 
-#: lib/social/includes/class-common.php:395
+#: lib/social/includes/class-common.php:397
 msgid "Post Date"
 msgstr ""
 
-#: lib/social/includes/class-common.php:396
+#: lib/social/includes/class-common.php:398
 msgid "Post URL"
 msgstr ""
 
-#: lib/social/includes/class-common.php:397
+#: lib/social/includes/class-common.php:399
 msgid "Post URL, Shortened"
 msgstr ""
 
-#: lib/social/includes/class-common.php:398
-#: lib/social/includes/class-log-table.php:213
+#: lib/social/includes/class-common.php:400
+#: lib/social/includes/class-log-table.php:222
 msgid "Post ID"
 msgstr ""
 
 #. translators: Taxonomy Name, Singular
-#: lib/social/includes/class-common.php:418
+#: lib/social/includes/class-common.php:420
 #, php-format
 msgid "Taxonomy: %s: Hashtag Format"
 msgstr ""
 
-#: lib/social/includes/class-common.php:476
+#: lib/social/includes/class-common.php:478
 msgid "Publish"
 msgstr ""
 
-#: lib/social/includes/class-common.php:477
+#: lib/social/includes/class-common.php:479
 msgid "Update"
 msgstr ""
 
-#: lib/social/includes/class-common.php:505
+#: lib/social/includes/class-common.php:507
 msgid "Published"
 msgstr ""
 
-#: lib/social/includes/class-common.php:506
+#: lib/social/includes/class-common.php:508
 msgid "Updated"
 msgstr ""
 
@@ -707,158 +748,158 @@ msgstr ""
 msgid "Feat. Image"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:68
+#: lib/social/includes/class-log-table.php:77
 msgid "Select bulk action"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:71
+#: lib/social/includes/class-log-table.php:80
 msgid "Bulk Actions"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:89
+#: lib/social/includes/class-log-table.php:98
 msgid "Filter by Action"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:99
+#: lib/social/includes/class-log-table.php:108
 msgid "Filter by Profile"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:109
+#: lib/social/includes/class-log-table.php:118
 msgid "Filter by Result"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:127
+#: lib/social/includes/class-log-table.php:136
 msgid "Apply"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:139
+#: lib/social/includes/class-log-table.php:148
 msgid "Are you sure you want to clear ALL logs?"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:140
+#: lib/social/includes/class-log-table.php:149
 #: lib/social/views/post-log.php:65
 msgid "Clear Log"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:153
+#: lib/social/includes/class-log-table.php:162
 msgid "No log entries found based on the given search and filter criteria."
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:196
+#: lib/social/includes/class-log-table.php:205
 msgid "Post ID or Title"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:214
+#: lib/social/includes/class-log-table.php:223
 #: lib/social/views/post-log.php:18
 msgid "Request Sent"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:215
+#: lib/social/includes/class-log-table.php:224
 #: lib/social/views/post-log.php:19
 msgid "Action"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:216
+#: lib/social/includes/class-log-table.php:225
 #: lib/social/views/post-log.php:20
 msgid "Profile"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:217
+#: lib/social/includes/class-log-table.php:226
 #: lib/social/views/post-log.php:21
 msgid "Status Text"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:218
+#: lib/social/includes/class-log-table.php:227
 #: lib/social/views/post-log.php:22
 msgid "Result"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:219
+#: lib/social/includes/class-log-table.php:228
 #: lib/social/views/post-log.php:23
 msgid "Response"
 msgstr ""
 
 #. translators: Social Media Service Name (Buffer, Hootsuite)
-#: lib/social/includes/class-log-table.php:222
+#: lib/social/includes/class-log-table.php:231
 #: lib/social/views/post-log.php:29
 #, php-format
 msgid "%s: Status Created At"
 msgstr ""
 
 #. translators: Social Media Service Name (Buffer, Hootsuite)
-#: lib/social/includes/class-log-table.php:227
+#: lib/social/includes/class-log-table.php:236
 #: lib/social/views/post-log.php:40
 #, php-format
 msgid "%s: Status Scheduled For"
 msgstr ""
 
-#: lib/social/includes/class-log-table.php:267
+#: lib/social/includes/class-log-table.php:276
 msgid "Delete"
 msgstr ""
 
-#: lib/social/includes/class-log.php:167
+#: lib/social/includes/class-log.php:172
 msgid "Log Entries per Page"
 msgstr ""
 
-#: lib/social/includes/class-log.php:230
+#: lib/social/includes/class-log.php:232
 msgid "No logs were selected for deletion."
 msgstr ""
 
 #. translators: Number of log entries deleted
-#: lib/social/includes/class-log.php:243
+#: lib/social/includes/class-log.php:245
 #, php-format
 msgid "%s Logs deleted."
 msgstr ""
 
-#: lib/social/includes/class-log.php:258
+#: lib/social/includes/class-log.php:260
 msgid "All Logs deleted."
 msgstr ""
 
 #. translators: Social Media Service Name (Buffer, Hootsuite)
-#: lib/social/includes/class-log.php:356
+#: lib/social/includes/class-log.php:358
 #, php-format
 msgid "%s Log"
 msgstr ""
 
-#: lib/social/includes/class-log.php:542
+#: lib/social/includes/class-log.php:544
 msgid "Unknown"
 msgstr ""
 
-#: lib/social/includes/class-log.php:560
-#: lib/social/includes/class-log.php:591
+#: lib/social/includes/class-log.php:562
+#: lib/social/includes/class-log.php:593
 msgid "Success"
 msgstr ""
 
-#: lib/social/includes/class-log.php:561
+#: lib/social/includes/class-log.php:563
 msgid "Test"
 msgstr ""
 
-#: lib/social/includes/class-log.php:562
+#: lib/social/includes/class-log.php:564
 msgid "Warning"
 msgstr ""
 
-#: lib/social/includes/class-log.php:563
+#: lib/social/includes/class-log.php:565
 msgid "Error"
 msgstr ""
 
-#: lib/social/includes/class-log.php:592
+#: lib/social/includes/class-log.php:594
 msgid "Tests"
 msgstr ""
 
-#: lib/social/includes/class-log.php:593
+#: lib/social/includes/class-log.php:595
 msgid "Pending"
 msgstr ""
 
-#: lib/social/includes/class-log.php:594
+#: lib/social/includes/class-log.php:596
 msgid "Warnings"
 msgstr ""
 
-#: lib/social/includes/class-log.php:595
+#: lib/social/includes/class-log.php:597
 msgid "Errors"
 msgstr ""
 
-#: lib/social/includes/class-log.php:1095
-#: lib/social/includes/class-log.php:1096
+#: lib/social/includes/class-log.php:1114
+#: lib/social/includes/class-log.php:1115
 msgid "N/A"
 msgstr ""
 
@@ -887,30 +928,24 @@ msgid "The Plugin has not been authorized with %1$s! Go to %2$s > Settings to se
 msgstr ""
 
 #. translators: %1$s: Post Type Name, Singular, %2$s: Social Media Service Name (Buffer, Hootsuite), %3$s: Action (Publish, Update, Repost, Bulk Publish), %4$s, %5$s, %6$s: Post Type Name, Singular, %7$s: Social Media Service Name (Buffer, Hootsuite), %8$s: Plugin URL, %9$s: Plugin Name, %10$s: Post Type Name, Singular, %11$s: Action (Publish, Update, Repost, Bulk Publish)
-#: lib/social/includes/class-publish.php:611
-#, php-format
-msgid "Status(es) exist for sending this %1$s to %2$s when you %3$s a %4$s, but no status was sent because the %5$s did not meet the status conditions. If you want this %6$s to be sent to %7$s, navigate to <a href=\"%8$s\" target=\"_blank\">%9$s > Settings > %10$s Tab > %11$s Action Tab</a>, ensuring that no Conditions are set on the defined statuses."
-msgstr ""
-
-#. translators: %1$s: Post Type Name, Singular, %2$s: Social Media Service Name (Buffer, Hootsuite), %3$s: Action (Publish, Update, Repost, Bulk Publish), %4$s, %5$s, %6$s: Post Type Name, Singular, %7$s: Social Media Service Name (Buffer, Hootsuite), %8$s: Plugin URL, %9$s: Plugin Name, %10$s: Post Type Name, Singular, %11$s: Action (Publish, Update, Repost, Bulk Publish)
-#: lib/social/includes/class-publish.php:634
+#: lib/social/includes/class-publish.php:626
 #, php-format
 msgid "No Plugin Settings are defined for sending %1$s to %2$s when you %3$s a %4$s. To send statuses to %5$s on %6$s, navigate to <a href=\"%7$s\" target=\"_blank\">%8$s > Settings > %9$s Tab > %10$s Action Tab</a>, tick \"Enabled\", and also enable at least one social media profile."
 msgstr ""
 
 #. translators: Action
-#: lib/social/includes/class-publish.php:703
+#: lib/social/includes/class-publish.php:694
 #, php-format
 msgid "The %s action is not supported."
 msgstr ""
 
 #. translators: Post ID
-#: lib/social/includes/class-publish.php:716
+#: lib/social/includes/class-publish.php:707
 #, php-format
 msgid "No WordPress Post could be found for Post ID %s"
 msgstr ""
 
-#: lib/social/includes/class-publish.php:2098
+#: lib/social/includes/class-publish.php:2087
 msgid "Plugin Error"
 msgstr ""
 
@@ -924,13 +959,13 @@ msgstr ""
 msgid "Unable to save settings due to an error. Please try again."
 msgstr ""
 
-#: lib/social/includes/class-settings.php:183
+#: lib/social/includes/class-settings.php:185
 #: lib/social/views/settings-post.php:24
 msgid "Defaults"
 msgstr ""
 
 #. translators: %1$s: Post Type Name, Plural, %2$s: Social Media Profile Name, %3$s: Action (Publish, Update, Repost, Bulk Publish), %4$s: Social Media Service Name (Buffer, Hootsuite)
-#: lib/social/includes/class-settings.php:195
+#: lib/social/includes/class-settings.php:213
 #, php-format
 msgid "Two or more statuses defined in %1$s > %2$s > %3$s are the same. Please correct this to ensure each status update is unique, otherwise your status updates will NOT publish to %4$s as they will be seen as duplicates, which violate Facebook and Twitter's Terms of Service."
 msgstr ""
@@ -993,7 +1028,7 @@ msgid "Authentication"
 msgstr ""
 
 #: lib/social/views/settings-auth.php:24
-#: lib/social/views/settings-auth.php:171
+#: lib/social/views/settings-auth.php:178
 msgid "General Settings"
 msgstr ""
 
@@ -1002,22 +1037,22 @@ msgid "Text to Image"
 msgstr ""
 
 #: lib/social/views/settings-auth.php:34
-#: lib/social/views/settings-auth.php:292
+#: lib/social/views/settings-auth.php:299
 msgid "Log Settings"
 msgstr ""
 
 #: lib/social/views/settings-auth.php:39
-#: lib/social/views/settings-auth.php:427
+#: lib/social/views/settings-auth.php:434
 msgid "Repost Settings"
 msgstr ""
 
 #: lib/social/views/settings-auth.php:48
-#: lib/social/views/settings-auth.php:465
+#: lib/social/views/settings-auth.php:472
 msgid "User Access"
 msgstr ""
 
 #: lib/social/views/settings-auth.php:56
-#: lib/social/views/settings-auth.php:495
+#: lib/social/views/settings-auth.php:502
 msgid "Custom Tags"
 msgstr ""
 
@@ -1025,223 +1060,223 @@ msgstr ""
 msgid "Connected Accounts"
 msgstr ""
 
-#. translators: %1$s: Plugin Name, %2$s: Social Media Service Name (Buffer, Hootsuite)
+#. translators: %1$s: Social Media Scheduler Name, %2$s: Plugin Name
 #: lib/social/views/settings-auth.php:74
 #, php-format
 msgid "A list of %1$s accounts/organizations that are connected to %2$s."
 msgstr ""
 
 #: lib/social/views/settings-auth.php:82
-msgid "Missing profiles? Click the Refresh Profiles to update your profiles list."
+msgid "Missing profiles? Click the Refresh Profiles button to update your profiles list."
 msgstr ""
 
-#. translators: %1$s: Social Media Service Name (Buffer, Hootsuite)
+#. translators: %s: Social Media Scheduler Name
 #: lib/social/views/settings-auth.php:89
 #, php-format
-msgid "Issues with your connection to %1$s? Click the Reconnect button."
+msgid "Issues with your connection to %s? You'll see a Reconnect button below, which you can click."
 msgstr ""
 
 #: lib/social/views/settings-auth.php:124
 msgid "Refresh Profiles"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:127
+#: lib/social/views/settings-auth.php:131
 msgid "Reconnect"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:130
+#: lib/social/views/settings-auth.php:137
 msgid "Disconnect"
 msgstr ""
 
 #. translators: Service name (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:144
+#: lib/social/views/settings-auth.php:151
 #, php-format
 msgid "Need to connect multiple %s accounts?"
 msgstr ""
 
 #. translators: Service name (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:154
+#: lib/social/views/settings-auth.php:161
 #, php-format
 msgid "%1$s Pro allows you to connect multiple %2$s accounts to a single WordPress installation."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:173
+#: lib/social/views/settings-auth.php:180
 msgid "Provides options for logging, Post default level settings and whether to use WordPress Cron when publishing or updating Posts."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:179
+#: lib/social/views/settings-auth.php:186
 msgid "Enable Test Mode"
 msgstr ""
 
 #. translators: Social Media Service Name (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:189
+#: lib/social/views/settings-auth.php:196
 #, php-format
 msgid "If enabled, status(es) are not sent to %s, but will appear in the Log, if logging is enabled. This is useful to test status text, conditions etc."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:200
+#: lib/social/views/settings-auth.php:207
 msgid "Force Trailing Forwardslash?"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:207
+#: lib/social/views/settings-auth.php:214
 msgid "If enabled, any URLs in statuses will always end with a forwardslash. This might be required if the wrong image is shared with a status."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:213
+#: lib/social/views/settings-auth.php:220
 msgid "It's better to ensure your"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:214
+#: lib/social/views/settings-auth.php:221
 msgid "Permalink"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:215
+#: lib/social/views/settings-auth.php:222
 msgid "settings end with a forwardslash, but this option is a useful fallback if changing Permalink structure isn't possible."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:224
+#: lib/social/views/settings-auth.php:231
 msgid "Use Proxy?"
 msgstr ""
 
 #. translators: %1$s: Social Media Service Name (Buffer, Hootsuite), %2$s: Social Media Service Name (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:234
+#: lib/social/views/settings-auth.php:241
 #, php-format
 msgid "If enabled, statuses sent to %1$s are performed through our proxy. This is useful if your ISP or host's country prevents access to %1$s."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:241
+#: lib/social/views/settings-auth.php:248
 msgid "You may still need to use a VPN for initial Authentication when setting up the Plugin for the first time."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:252
+#: lib/social/views/settings-auth.php:259
 msgid "Text to Image Settings"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:255
+#: lib/social/views/settings-auth.php:262
 msgid ""
 "Provides options for automatically generating images from text, when a Status' image option is set to Use Text to Image\n"
 "                        and a status has Text to Image defined."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:268
+#: lib/social/views/settings-auth.php:275
 msgid "Need to automatically generate images?"
 msgstr ""
 
 #. translators: Service name (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:276
+#: lib/social/views/settings-auth.php:283
 #, php-format
 msgid "%s Pro provides options to generate images based on text, which are them submitted with your status message."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:294
+#: lib/social/views/settings-auth.php:301
 msgid "Provides options to enable logging, display logs on Posts and how long to keep logs for."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:300
+#: lib/social/views/settings-auth.php:307
 msgid "Enable Logging?"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:309
+#: lib/social/views/settings-auth.php:316
 msgid "If enabled, the"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:311
-#: lib/social/views/settings-auth.php:350
+#: lib/social/views/settings-auth.php:318
+#: lib/social/views/settings-auth.php:357
 msgid "Plugin Logs"
 msgstr ""
 
 #. translators: Social Media Service Name (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:315
+#: lib/social/views/settings-auth.php:322
 #, php-format
 msgid "will detail status(es) sent to %s, including any errors or reasons why no status(es) were sent."
 msgstr ""
 
 #. translators: %1$s: Social Media Service Name (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:325
+#: lib/social/views/settings-auth.php:332
 #, php-format
 msgid "If enabled, the Plugin Logs will detail status(es) sent to %1$s, including any errors or reasons why no status(es) were sent."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:338
+#: lib/social/views/settings-auth.php:345
 msgid "Display on Posts?"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:348
+#: lib/social/views/settings-auth.php:355
 msgid "If enabled, a Log will be displayed when editing a Post.  Logs are always available through the"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:351
+#: lib/social/views/settings-auth.php:358
 msgid "screen"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:355
+#: lib/social/views/settings-auth.php:362
 msgid "If enabled, a Log will be displayed when editing a Post.  Logs are always available through the Plugin Logs screen."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:364
+#: lib/social/views/settings-auth.php:371
 msgid "Log Level"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:399
+#: lib/social/views/settings-auth.php:406
 msgid "Defines which log results to save to the Log database. Errors will always be logged."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:406
+#: lib/social/views/settings-auth.php:413
 msgid "Preserve Logs"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:410
+#: lib/social/views/settings-auth.php:417
 msgid "days"
 msgstr ""
 
-#: lib/social/views/settings-auth.php:414
+#: lib/social/views/settings-auth.php:421
 msgid "The number of days to preserve logs for.  Zero means logs are kept indefinitely."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:429
+#: lib/social/views/settings-auth.php:436
 msgid "Provides options for when to run the WordPress Repost Cron Event on this WordPress installation."
 msgstr ""
 
 #. translators: Service (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:433
+#: lib/social/views/settings-auth.php:440
 #, php-format
 msgid "When Post(s) are scheduled on %s will depend on the Repost Status Settings."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:442
+#: lib/social/views/settings-auth.php:449
 msgid "Revive Old Posts with Repost"
 msgstr ""
 
 #. translators: %1$s: Service (Buffer, Hootsuite), %2$s: Service (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:448
+#: lib/social/views/settings-auth.php:455
 #, php-format
 msgid "Automatically schedule old Posts to %1$s with %2$s Pro."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:467
+#: lib/social/views/settings-auth.php:474
 msgid "Optionally define which of your Post Types and connected social media account(s) should be available for configuration based on various WordPress User Roles."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:473
+#: lib/social/views/settings-auth.php:480
 msgid "Limit Post Types and Social Profiles by WordPress User Role"
 msgstr ""
 
 #. translators: %1$s: Service (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:479
+#: lib/social/views/settings-auth.php:486
 #, php-format
 msgid "%s Pro provides options to limit which Post Types to show in the Settings screens, as well as prevent access to specific social media profiles linked to your Buffer account, on a per-WordPress Role basis."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:497
+#: lib/social/views/settings-auth.php:504
 msgid "If your site uses Custom Fields, ACF or similar, you can specify additional tags to be added to the \"Insert Tag\" dropdown for each of your Post Types.  These can then be used by Users, instead of having to remember the template tag text to use."
 msgstr ""
 
-#: lib/social/views/settings-auth.php:503
+#: lib/social/views/settings-auth.php:510
 msgid "Need to define your own Tags to use in status messages?"
 msgstr ""
 
 #. translators: %1$s: Service (Buffer, Hootsuite)
-#: lib/social/views/settings-auth.php:509
+#: lib/social/views/settings-auth.php:516
 #, php-format
 msgid "%s Pro provides options to define Custom Field / ACF Tags, which will then populate with Post data when used in status messages.  Tags also appear in the Insert Tags dropdown."
 msgstr ""
